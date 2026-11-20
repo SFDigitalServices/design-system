@@ -36,6 +36,10 @@ import { Spotlight, Button } from '@sfgov/design-system/react'
   the `attribution` content. It takes a single child, which must render the
   `className` prop to style it properly.
 
+<Callout>
+  Spotlights should always be nested in a [Container] for consistent horizontal
+  alignment.
+</Callout>
 
 ## Horizontal layout
 
@@ -70,3 +74,4 @@ content is rendered on top of it, and the attribution below:
 <Canvas of={SpotlightStories.Background} />
 
 [compound component]: https://vercel.com/academy/shadcn-ui/compound-components-and-advanced-composition
+[Container]: ?path=/docs/react-container--docs
