@@ -13,6 +13,7 @@ const config: StorybookConfig = {
     '@storybook/addon-a11y',
     '@storybook/addon-docs',
     '@storybook/addon-designs',
+    '@storybook/addon-links',
     '@storybook/addon-mcp',
     'storybook-addon-tag-badges'
   ],
