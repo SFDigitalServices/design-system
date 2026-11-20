@@ -57,7 +57,8 @@ const preview: Preview = {
     options: {
       storySort: {
         method: 'alphabetical',
-        order: ['Introduction', 'Changelog', '*']
+        order: ['Introduction', 'Changelog', ['Docs', '*'], '*'],
+        includeNames: true
       }
     },
     viewport: {
