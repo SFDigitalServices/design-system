@@ -26,3 +26,18 @@ To fill the viewport with a background, wrap `<Container>` with an element and
 apply the background color or image to the wrapper:
 
 <Canvas of={ContainerStories.FullWidth} />
+
+## Relative sizing
+
+Set the `relative` prop to `true` to switch from viewport responsiveness to
+[container queries]. This is useful if you need to nest a Container in an
+element that takes up less than the viewport's width (for instance, with a
+sidebar) and you still want it to size correctly within its container.
+
+<Callout>
+  Stories embedded in Storybook docs default to `relative={true}` so that
+  Containers can scale more naturally in inline previews without having to use
+  iframes.
+</Callout>
+
+[container queries]: https://github.com/tailwindlabs/tailwindcss-container-queries#tailwindcsscontainer-queries
