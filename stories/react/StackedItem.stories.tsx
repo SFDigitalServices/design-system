@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { withContainer } from '../helpers'
 
 const meta: Meta<typeof StackedItem> = {
-  title: 'React/StackedItem',
+  title: 'React/Stacked/Item',
   component: StackedItem,
   args: {
     headingAs: 'p'
