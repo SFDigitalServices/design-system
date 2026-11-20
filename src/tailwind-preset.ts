@@ -6,16 +6,7 @@ import formioPlugin from './formio/tailwind-plugin'
 import theme from './theme'
 
 // Keep in sync with the [data-theme] values in src/css/colors.css.
-const THEMES = [
-  'blue',
-  'teal',
-  'orange',
-  'green',
-  'pink',
-  'brown',
-  'red',
-  'black'
-]
+const THEMES = ['blue', 'teal', 'orange', 'green', 'pink', 'brown', 'red']
 
 const preset: Partial<Config> = {
   theme,

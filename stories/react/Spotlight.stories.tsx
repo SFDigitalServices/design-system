@@ -21,6 +21,7 @@ type SpotlightArgs = {
 }
 
 const meta: Meta<SpotlightArgs> = {
+  title: 'React/Spotlight',
   args: {
     layout: 'horizontal',
     reverse: false,
@@ -287,39 +288,6 @@ export const NoImage: SpotlightStory = {
             <RawHTML>{text}</RawHTML>
           </p>
           <Button as="a" href="#">
-            {buttonText}
-          </Button>
-        </Spotlight.Content>
-      </Spotlight>
-    )
-  }
-}
-
-export const BlackTheme: SpotlightStory = {
-  args: {
-    text: [
-      'Note: this story sets <code>data-theme="black"</code> on the element',
-      'directly, so the Theme toolbar menu has no effect.'
-    ].join(' ')
-  },
-  parameters: {
-    design: {
-      url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=21350-19073&t=LMd4lY2daXmnZdtS-0'
-    }
-  },
-  render({ layout, heading, text, image, attribution, buttonText, reverse }) {
-    return (
-      <Spotlight data-theme="black" layout={layout} reverse={reverse}>
-        <Spotlight.Image attribution={<RawHTML>{attribution}</RawHTML>}>
-          {renderImage(image)}
-        </Spotlight.Image>
-        <Spotlight.Content>
-          <Spotlight.Heading>{heading}</Spotlight.Heading>
-          <p>
-            <RawHTML>{text}</RawHTML>
-          </p>
-          {/* note the button variant here */}
-          <Button variant="secondary" as="a" href="#">
             {buttonText}
           </Button>
         </Spotlight.Content>
