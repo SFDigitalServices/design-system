@@ -1,3 +1,21 @@
+# v4.0.0 (Mon Nov 30 2026)
+
+#### 💥 Breaking Change
+
+- BREAKING: remove formio export, LINK_COLOR_CLASSES, formio-specific Tailwind utilities [#181](https://github.com/SFDigitalServices/design-system/pull/181) ([@shawnbot](https://github.com/shawnbot))
+
+#### Authors: 1
+
+- Shawn Allen ([@shawnbot](https://github.com/shawnbot))
+
+---
+
+# v3.1.1 (Tue Nov 24 2026)
+
+
+
+---
+
 # v3.1.0 (Fri Nov 20 2026)
 
 #### 🚀 Enhancement
