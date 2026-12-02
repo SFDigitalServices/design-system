@@ -29,6 +29,12 @@ export const colors = {
   }
 }
 
+export const rounded = {
+  sm: '4px',
+  md: '8px',
+  lg: '16px'
+}
+
 export const components = {
   'button-primary': {
     backgroundColor: '{colors.action.primary}',
@@ -44,7 +50,7 @@ export const components = {
     backgroundColor: '{colors.action.secondary}',
     textColor: '{colors.action.on-secondary}',
     typography: '{typography.label-xs}',
-    rounded: '4px'
+    rounded: '{rounded.sm}'
   },
   'button-secondary-hover': {
     backgroundColor: '{colors.action.secondary-hover}',
@@ -54,7 +60,7 @@ export const components = {
     backgroundColor: '{colors.white}',
     textColor: '{colors.action.outline}',
     typography: '{typography.label-xs}',
-    rounded: '4px'
+    rounded: '{rounded.sm}'
   },
   'button-tertiary-hover': {
     backgroundColor: '{colors.action.outline-hover-surface}',

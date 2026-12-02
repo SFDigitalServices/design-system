@@ -7,7 +7,11 @@ import { stringify } from 'yaml'
 import tailwindPreset from '../src/tailwind-preset'
 import { fontFamily, fontSize } from '../src/theme/typography'
 import { colors, spacing } from '../src/tokens'
-import { components, colors as semanticColors } from '../src/tokens/semantic'
+import {
+  components,
+  rounded,
+  colors as semanticColors
+} from '../src/tokens/semantic'
 
 const OUT = resolve(__dirname, '../DESIGN.md')
 const TEMPLATE = resolve(__dirname, 'DESIGN.template.md')
@@ -67,12 +71,7 @@ function frontMatter() {
       ...flattenColors(colors as unknown as Tree)
     },
     typography: typographyTokens(),
-    // TODO: get from tokens when they exist
-    rounded: {
-      sm: '4px',
-      md: '8px',
-      lg: '16px'
-    },
+    rounded,
     spacing: Object.fromEntries(
       Object.entries(spacing).map(([key, { value }]) => [key, `${value}px`])
     ),
