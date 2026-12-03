@@ -39,17 +39,21 @@ function typographyTokens() {
 }
 
 function frontMatter() {
-  return stringify({
-    version: 'alpha',
-    name: 'sf.gov design system',
-    description:
-      'Design tokens and guidance for the City and County of San Francisco',
-    colors,
-    typography: typographyTokens(),
-    rounded,
-    spacing,
-    components
-  }).trimEnd()
+  return (
+    '---\n' +
+    stringify({
+      version: 'alpha',
+      name: 'sf.gov design system',
+      description:
+        'Design tokens and guidance for the City and County of San Francisco',
+      colors,
+      typography: typographyTokens(),
+      rounded,
+      spacing,
+      components
+    }).trimEnd() +
+    '\n---'
+  )
 }
 
 async function transformCSS(css: string) {

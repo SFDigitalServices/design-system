@@ -1,6 +1,4 @@
----
 {{frontmatter}}
----
 
 # sf.gov design system
 
