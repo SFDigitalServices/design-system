@@ -2,21 +2,19 @@ name: Chromatic publish
 
 on:
   push:
-    # commits that *only* touch these files don't need to trigger a chromatic
-    # build
-    paths-ignore:
-      # ignore all of the top-level markdown files
-      - '*.md'
-      # except the README, which is used to generate the intro docs
-      - '!README.md'
-      # these don't affect storybook
-      - '{auto,jest,knip,tsup}.config.*'
-      - 'lib/**'
-      - 'scripts/**'
-      - '.github/workflows/{ci,release}.yml'
-      - '.prettier*'
     # don't build on release tags
     tags-ignore: ['**']
+    # only build when files related to storybook/chromatic change
+    paths:
+      - '.storybook/**'
+      - '*.json'
+      - 'CHANGELOG.md'
+      - 'postcss.config.*'
+      - 'README.md'
+      - 'src/**'
+      - 'stories/**'
+      - 'tailwind.*'
+      - 'vitest.*'
 
 permissions:
   contents: read
