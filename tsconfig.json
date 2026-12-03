@@ -17,7 +17,8 @@
     "moduleResolution": "bundler",
     "outDir": "dist",
     "resolveJsonModule": true,
-    "rootDir": "."
+    "rootDir": ".",
+    "target": "ES2022"
   },
   "include": [
     ".storybook/**/*",
