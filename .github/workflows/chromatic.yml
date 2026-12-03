@@ -13,6 +13,7 @@ jobs:
   chromatic:
     runs-on: ubuntu-latest
     environment: chromatic
+    if: "!contains(github.event.head_commit.message, '[skip chromatic]')"
     steps:
       - uses: actions/checkout@v4
         with:
