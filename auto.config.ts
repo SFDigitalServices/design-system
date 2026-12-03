@@ -1,7 +1,7 @@
-import type { AutoRc } from 'auto'
-import type { INpmConfig } from '@auto-it/npm'
 import type { ConventionalCommitsOptions } from '@auto-it/conventional-commits'
+import type { INpmConfig } from '@auto-it/npm'
 import type { IOmitCommitsPluginOptions } from '@auto-it/omit-commits'
+import type { AutoRc } from 'auto'
 
 export default {
   plugins: [
@@ -26,6 +26,12 @@ export default {
         // don't include these commit prefixes in the changelog
         subject: ['chore', 'spike']
       } satisfies IOmitCommitsPluginOptions
-    ]
-  ]
+    ],
+    // generate a link to the stylesheet for canary releases
+    ['./lib/auto-canary-url.js', {}]
+  ],
+  canary: {
+    // disable auto's canary comment in favor of our plugin
+    message: 'false'
+  }
 } satisfies AutoRc
