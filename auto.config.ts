@@ -1,8 +1,7 @@
-import type { ConventionalCommitsOptions } from '@auto-it/conventional-commits'
-import type { INpmConfig } from '@auto-it/npm'
-import type { IOmitCommitsPluginOptions } from '@auto-it/omit-commits'
 import type { AutoRc } from 'auto'
-import dedent from 'dedent'
+import type { INpmConfig } from '@auto-it/npm'
+import type { ConventionalCommitsOptions } from '@auto-it/conventional-commits'
+import type { IOmitCommitsPluginOptions } from '@auto-it/omit-commits'
 
 export default {
   plugins: [
@@ -28,19 +27,5 @@ export default {
         subject: ['chore', 'spike']
       } satisfies IOmitCommitsPluginOptions
     ]
-  ],
-  canary: {
-    message: dedent`
-      <details>
-      <summary>
-      📦 Published canary version <code>%v</code>
-      </summary>
-      <br/>
-      
-      \`\`\`
-      npm install @sfgov/design-system@%v
-      \`\`\`
-      </details>
-    `
-  }
+  ]
 } satisfies AutoRc
