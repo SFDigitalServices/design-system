@@ -23,6 +23,7 @@
     ".storybook/**/*",
     "*.config.*",
     "lib/**/*",
+    "scripts/*.ts*",
     "src/**/*",
     "stories/**/*"
   ],
