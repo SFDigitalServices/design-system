@@ -32,5 +32,12 @@
     "classify",
     "coreClassed",
     "toHaveClass"
-  ]
+  ],
+  "search.exclude": {
+    "**/*.code-search": true,
+    "**/coverage": true,
+    "**/dist": true,
+    "**/node_modules": true,
+    "**/storybook-static": true,
+  }
 }
