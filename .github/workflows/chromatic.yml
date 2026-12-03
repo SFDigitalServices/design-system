@@ -1,10 +1,20 @@
 name: Chromatic publish
 
 on:
-  pull_request:
   push:
-    branches:
-      - main
+    # don't build on release tags
+    tags-ignore: ['**']
+    # only build when files related to storybook/chromatic change
+    paths:
+      - '.storybook/**'
+      - '*.json'
+      - 'CHANGELOG.md'
+      - 'postcss.config.*'
+      - 'README.md'
+      - 'src/**'
+      - 'stories/**'
+      - 'tailwind.*'
+      - 'vitest.*'
 
 permissions:
   contents: read
@@ -13,6 +23,7 @@ jobs:
   chromatic:
     runs-on: ubuntu-latest
     environment: chromatic
+    if: "!contains(github.event.head_commit.message, '[skip chromatic]')"
     steps:
       - uses: actions/checkout@v4
         with:
