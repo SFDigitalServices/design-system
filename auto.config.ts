@@ -28,7 +28,7 @@ export default {
       } satisfies IOmitCommitsPluginOptions
     ],
     // generate a link to the stylesheet for canary releases
-    ['./lib/auto-canary-url.js', {}]
+    ['./lib/auto-canary-message.js', {}]
   ],
   canary: {
     // disable auto's canary comment in favor of our plugin
