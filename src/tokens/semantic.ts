@@ -1,3 +1,29 @@
+import colorPrimitives from './colors'
+
+type Leaf = { type: string; value: string }
+type Tree = Leaf | { [key: string]: Tree }
+
+const isLeaf = (node: Tree): node is Leaf => 'value' in node && 'type' in node
+
+const slug = (key: string) => key.toLowerCase().replace(/\s+/g, '-')
+
+// Flat hyphenated names: the linter only recognizes a flat `primary` token.
+function flattenColors(node: Tree, prefix = ''): Record<string, string> {
+  if (isLeaf(node)) return { [prefix]: node.value }
+  return Object.assign(
+    {},
+    ...Object.entries(node).map(([key, child]) =>
+      flattenColors(child, prefix ? `${prefix}-${slug(key)}` : slug(key))
+    )
+  )
+}
+
+const colorPrimitiveTokens = Object.fromEntries(
+  Object.entries(flattenColors(colorPrimitives)).filter(
+    ([k]) => !/(external|source)/.test(k)
+  )
+)
+
 /**
  * Draft semantic layer, seeded from Button, Link and the `outline-focus` utility.
  * Values are DESIGN.md references into the primitive tokens in ./colors.
@@ -26,7 +52,19 @@ export const colors = {
   },
   focus: {
     ring: '{colors.primary-500}'
-  }
+  },
+  ...colorPrimitiveTokens
+}
+
+// this is a simpler set of spacing tokens than what we have in tokens/spacing
+export const spacing = {
+  xxs: '4px',
+  xs: '12px',
+  sm: '16px',
+  md: '20px',
+  lg: '28px',
+  xl: '40px',
+  xxl: '60px'
 }
 
 export const rounded = {

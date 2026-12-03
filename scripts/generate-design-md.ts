@@ -6,36 +6,14 @@ import tailwindcss from 'tailwindcss'
 import { stringify } from 'yaml'
 import tailwindPreset from '../src/tailwind-preset'
 import { fontFamily, fontSize } from '../src/theme/typography'
-import { colors, spacing } from '../src/tokens'
-import {
-  components,
-  rounded,
-  colors as semanticColors
-} from '../src/tokens/semantic'
+import { colors, components, rounded, spacing } from '../src/tokens/semantic'
 
 const OUT = resolve(__dirname, '../DESIGN.md')
 const TEMPLATE = resolve(__dirname, 'DESIGN.template.md')
 
-type Leaf = { type: string; value: string }
-type Tree = Leaf | { [key: string]: Tree }
-
-const isLeaf = (node: Tree): node is Leaf => 'value' in node && 'type' in node
-
-const slug = (key: string) => key.toLowerCase().replace(/\s+/g, '-')
-
-// Flat hyphenated names: the linter only recognizes a flat `primary` token.
-function flattenColors(node: Tree, prefix = ''): Record<string, string> {
-  if (isLeaf(node)) return { [prefix]: node.value }
-  return Object.assign(
-    {},
-    ...Object.entries(node).map(([key, child]) =>
-      flattenColors(child, prefix ? `${prefix}-${slug(key)}` : slug(key))
-    )
-  )
-}
-
 // Stopgap: typography is not in src/tokens yet, so read it from the theme.
 function typographyTokens() {
+  // @ts-expect-error derp
   const family = String(fontFamily?.sans).split(',')[0].replace(/["']/g, '')
   return Object.fromEntries(
     Object.entries(fontSize ?? {}).map(([name, spec]) => {
@@ -66,15 +44,10 @@ function frontMatter() {
     name: 'sf.gov design system',
     description:
       'Design tokens and guidance for the City and County of San Francisco',
-    colors: {
-      ...semanticColors,
-      ...flattenColors(colors as unknown as Tree)
-    },
+    colors,
     typography: typographyTokens(),
     rounded,
-    spacing: Object.fromEntries(
-      Object.entries(spacing).map(([key, { value }]) => [key, `${value}px`])
-    ),
+    spacing,
     components
   }).trimEnd()
 }
@@ -91,12 +64,14 @@ async function transformCSS(css: string) {
 
 async function containerCSS() {
   return transformCSS(
+    // copied from Container.tsx
     '.Container { @apply mx-20 max-w-xl md:mx-28 lg:mx-96 xl:mx-auto; }'
   )
 }
 
 async function gridCSS() {
   return transformCSS(
+    // copied from Grid.tsx
     '.Grid { @apply grid grid-cols-6 md:grid-cols-12 gap-20 md:gap-28; }'
   )
 }

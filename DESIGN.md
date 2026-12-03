@@ -33,7 +33,6 @@ colors:
   primary-700: "#043578"
   primary-800: "#001d4e"
   primary-900: "#000925"
-  primary-source: "#1b52a1"
   secondary-10: "#F2F9FA"
   secondary-50: "#E6F4F5"
   secondary-100: "#daeff0"
@@ -45,7 +44,6 @@ colors:
   secondary-700: "#00464e"
   secondary-800: "#002a30"
   secondary-900: "#001013"
-  secondary-source: "#15a5ad"
   accent-10: "#FFF5F0"
   accent-50: "#FEEDE3"
   accent-100: "#fde4d7"
@@ -57,7 +55,6 @@ colors:
   accent-700: "#6f0f00"
   accent-800: "#470000"
   accent-900: "#200000"
-  accent-source: "#e97727"
   information-10: "#F2F8FF"
   information-50: "#E5F1FF"
   information-100: "#daebff"
@@ -69,7 +66,6 @@ colors:
   information-700: "#002996"
   information-800: "#001264"
   information-900: "#000331"
-  information-source: "#1168e8"
   success-10: "#F3FAF0"
   success-50: "#E8F5E2"
   success-100: "#def1d6"
@@ -81,7 +77,6 @@ colors:
   success-700: "#004a00"
   success-800: "#002c00"
   success-900: "#001100"
-  success-source: "#6cc627"
   warning-50: "#faefe1"
   warning-100: "#f7e7d3"
   warning-200: "#e8c492"
@@ -92,7 +87,6 @@ colors:
   warning-700: "#612600"
   warning-800: "#3e1200"
   warning-900: "#1b0400"
-  warning-source: "#efa315"
   danger-10: "#FFF4F1"
   danger-50: "#FFEAE5"
   danger-100: "#ffe0d9"
@@ -104,7 +98,6 @@ colors:
   danger-700: "#810000"
   danger-800: "#550000"
   danger-900: "#280000"
-  danger-source: "#d81c14"
   neutral-10: "#f7f8f8"
   neutral-50: "#eff0f0"
   neutral-100: "#e9eaea"
@@ -116,7 +109,6 @@ colors:
   neutral-700: "#383939"
   neutral-800: "#202121"
   neutral-900: "#0b0b0b"
-  neutral-source: "#0b0c0c"
   white: "#fcfcfc"
   black: "#0b0c0c"
   green-dark: "#357430"
@@ -127,14 +119,6 @@ colors:
   brown-light: "#EFE9E6"
   red-dark: "#8F0015"
   red-light: "#FFEBEE"
-  external-brands-x-twitter: "#000000"
-  external-brands-mastodon: "#6364ff"
-  external-brands-facebook: "#1877f2"
-  external-brands-instagram: "#ff0076"
-  external-brands-threads: "#000000"
-  external-brands-linkedin: "#0077b5"
-  external-brands-tiktok: "#000000"
-  external-brands-youtube: "#ff0000"
 typography:
   small:
     fontFamily: Roboto Flex
@@ -275,21 +259,13 @@ rounded:
   md: 8px
   lg: 16px
 spacing:
-  none: 0px
-  space-xs: 12px
-  space-sm: 16px
-  space-md: 20px
-  space-lg: 28px
-  space-xl: 32px
-  space-xxl: 36px
-  dimension-3xl: 28px
-  space-body: 12px
-  space-label: 4px
-  space-tablet-xxl: 40px
-  space-desktop-md: 24px
-  space-desktop-lg: 32px
-  space-desktop-xl: 44px
-  space-desktop-xxl: 60px
+  xxs: 4px
+  xs: 12px
+  sm: 16px
+  md: 20px
+  lg: 28px
+  xl: 40px
+  xxl: 60px
 components:
   button-primary:
     backgroundColor: "{colors.action.primary}"
