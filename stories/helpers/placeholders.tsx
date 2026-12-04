@@ -1,9 +1,6 @@
 import { Button, Container, DisplayLg, Grid, HeadingXl } from '#src/react'
-import type { PropsWithChildren } from 'react'
 
-export function PlaceholderSiteHeader({
-  children = <DisplayLg>SiteHeader</DisplayLg>
-}: PropsWithChildren) {
+export function PlaceholderSiteHeader() {
   return (
     <div className="bg-primary700 text-white py-16">
       <Container className="flex gap-16 items-center">
@@ -12,7 +9,9 @@ export function PlaceholderSiteHeader({
           aria-hidden="true"
           className="size-60"
         />
-        <div>{children}</div>
+        <div>
+          <DisplayLg>Placeholder SiteHeader</DisplayLg>
+        </div>
       </Container>
     </div>
   )
@@ -29,7 +28,7 @@ export function PlaceholderSpotlight() {
             alt="placeholder"
           />
           <div className="col-span-full md:col-span-6">
-            <HeadingXl>MockSpotlight</HeadingXl>
+            <HeadingXl>Placeholder Spotlight</HeadingXl>
             <p className="mt-12 mb-20">
               Spotlight description lorem ipsum dolor, sit amet lorem ipsum.
             </p>
