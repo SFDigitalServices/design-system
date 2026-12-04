@@ -1,7 +1,6 @@
 export * from './Callout'
-export * from './MockSiteHeader'
-export * from './MockSpotlight'
 export * from './decorators'
+export * from './placeholders'
 export * from './shared-args'
 
 export function disableArgs<T extends string>(...args: T[]) {

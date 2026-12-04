@@ -1,6 +1,24 @@
-import { Button, Container, Grid, HeadingXl } from '#src/react'
+import { Button, Container, DisplayLg, Grid, HeadingXl } from '#src/react'
+import type { PropsWithChildren } from 'react'
 
-export function MockSpotlight() {
+export function PlaceholderSiteHeader({
+  children = <DisplayLg>SiteHeader</DisplayLg>
+}: PropsWithChildren) {
+  return (
+    <div className="bg-primary700 text-white py-16">
+      <Container className="flex gap-16 items-center">
+        <img
+          src="https://www.sf.gov/_next/static/media/CCSF_seal_2026_white.ab5a6a95.svg"
+          aria-hidden="true"
+          className="size-60"
+        />
+        <div>{children}</div>
+      </Container>
+    </div>
+  )
+}
+
+export function PlaceholderSpotlight() {
   return (
     <Container className="mx-0 md:mx-0">
       <div className="bg-primary50 p-20 md:p-28 lg:p-40">
