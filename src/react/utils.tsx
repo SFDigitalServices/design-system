@@ -101,6 +101,10 @@ export function withDisplayName<T extends object>(
 
 const PASCAL_CASE = /^[A-Z][a-zA-Z]+$/
 
+/**
+ * Returns true if the provided string is PascalCase or dot-separated PascalCase
+ * (e.g. `FooBar.Baz`).
+ */
 export function isValidDisplayName(displayName: string): boolean {
   // empty and all uppercase don't need a regex test
   if (!displayName || displayName.toUpperCase() === displayName) {
