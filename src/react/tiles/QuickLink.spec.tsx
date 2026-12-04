@@ -2,6 +2,10 @@ import { render, screen } from '@testing-library/react'
 import { QuickLink } from './QuickLink'
 
 describe('QuickLink', () => {
+  it('has the right displayName', () => {
+    expect(QuickLink).toHaveDisplayName('QuickLink')
+  })
+
   it('renders a link', () => {
     render(<QuickLink href="#" heading="Hello" />)
     expect(screen.getByRole('link')).toHaveTextContent('Hello')

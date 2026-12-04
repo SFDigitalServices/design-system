@@ -1,8 +1,12 @@
-import React from 'react'
 import { render, screen } from '@testing-library/react'
+import React from 'react'
 import { Tile } from './Tile'
 
 describe('Tile', () => {
+  it('has the right displayName', () => {
+    expect(Tile).toHaveDisplayName('Tile')
+  })
+
   it('renders a link with a heading', () => {
     render(<Tile heading="Tile heading" href="/" />)
 

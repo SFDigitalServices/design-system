@@ -2,6 +2,10 @@ import { render, screen } from '@testing-library/react'
 import { BrandedHeading } from './BrandedHeading'
 
 describe('BrandedHeading', () => {
+  it('has the right displayName', () => {
+    expect(BrandedHeading).toHaveDisplayName('BrandedHeading')
+  })
+
   it('renders its children', () => {
     render(
       <BrandedHeading>
