@@ -1,5 +1,5 @@
 import { createClassed } from '@tw-classed/react'
-import type { ReactElement } from 'react'
+import type { ComponentProps, ElementType, ReactElement } from 'react'
 import { cloneElement } from 'react'
 import type { ClassNameValue } from 'tailwind-merge'
 import { extendTailwindMerge } from 'tailwind-merge'
@@ -74,6 +74,44 @@ export function classify(
 }
 
 /**
+ * Create a component that renders the provided component with default props,
+ * which may be overridden. If a `displayName` is omitted in the third argument,
+ * the new component will inherit the name of the provided one.
+ */
+export function withDefaultProps<
+  T extends ElementType,
+  Defaults extends Partial<ComponentProps<T>>
+>(Component: T, defaults: Defaults, displayName?: string) {
+  // ElementType<any> lets us spread props without casting
+  const Element: ElementType = Component
+  return withDisplayName(function WithDefaultProps(
+    // the new component may omit the defaults, so we can be more lax here
+    props: Omit<ComponentProps<T>, keyof Defaults> & Partial<Defaults>
+  ) {
+    return <Element {...defaults} {...props} />
+  }, displayName || getDisplayName(Component))
+}
+
+/**
+ * Create a new component that _always_ receives the provided props. The new
+ * component's props type omits keys of the fixed props. If a `displayName` is
+ * omitted in the third argument, the new component will inherit the name of the
+ * provided one.
+ */
+export function withFixedProps<
+  T extends ElementType,
+  Fixed extends Partial<ComponentProps<T>>
+>(Component: T, fixed: Fixed, displayName?: string) {
+  const Element: ElementType = Component
+  return withDisplayName(function WithFixedProps(
+    props: Omit<ComponentProps<T>, keyof Fixed>
+  ) {
+    return <Element {...props} {...fixed} />
+  },
+  displayName || getDisplayName(Component))
+}
+
+/**
  * Set the `displayName` of a React component and return it. This is
  * particularly important for components created with {@link classed} because
  * the default displayName that @tw-classed/react gives them is
@@ -99,7 +137,7 @@ export function withDisplayName<T extends object>(
   return Object.assign(Component, { displayName })
 }
 
-const PASCAL_CASE = /^[A-Z][a-zA-Z]+$/
+const PASCAL_CASE = /^[A-Z][a-zA-Z]*$/
 
 /**
  * Returns true if the provided string is PascalCase or dot-separated PascalCase
@@ -107,10 +145,29 @@ const PASCAL_CASE = /^[A-Z][a-zA-Z]+$/
  */
 export function isValidDisplayName(displayName: string): boolean {
   // empty and all uppercase don't need a regex test
-  if (!displayName || displayName.toUpperCase() === displayName) {
+  if (
+    !displayName ||
+    // single-character names are okay
+    (displayName.length > 1 && displayName.toUpperCase() === displayName)
+  ) {
     return false
   }
   return displayName.includes('.')
     ? displayName.split('.').every(isValidDisplayName)
     : PASCAL_CASE.test(displayName)
+}
+
+function getDisplayName(Component: ElementType) {
+  return typeof Component === 'string'
+    ? pascalCaseWord(Component)
+    : Component.displayName || Component.name
+}
+
+function pascalCaseWord(word: string) {
+  return word
+    .split('-')
+    .map((word) => {
+      return word.charAt(0).toUpperCase() + word.substring(1).toLowerCase()
+    })
+    .join('')
 }
