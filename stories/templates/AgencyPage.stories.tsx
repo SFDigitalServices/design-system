@@ -45,6 +45,9 @@ const meta: Meta<AgencyPageArgs> = {
     title: {
       name: 'Page title'
     },
+    description: {
+      name: 'Description'
+    },
     headerImage: {
       name: 'Header image',
       ...mappingInput({ none: null, ...HEADER_IMAGES })
