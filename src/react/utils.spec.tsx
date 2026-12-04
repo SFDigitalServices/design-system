@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { classed, classes, classify } from './utils'
+import { classed, classes, classify, isValidDisplayName } from './utils'
 
 const H1 = classed('h1', 'foo bar', 'baz')
 const H2 = jest.fn((props) => <h2 {...props} />)
@@ -57,5 +57,25 @@ describe('classify()', () => {
   it('returns the element unchanged if no classes are provided', () => {
     const input = <hr className="m-0" />
     expect(classify(input, [''])).toEqual(input)
+  })
+})
+
+describe('isValidDisplayName()', () => {
+  it.each(['Button', 'IconX', 'Button.Secondary', 'Button.Primary.Icon'])(
+    'accepts %s',
+    (displayName) => {
+      expect(isValidDisplayName(displayName)).toBe(true)
+    }
+  )
+
+  it.each([
+    ['F', 'single letter'],
+    ['foo', 'not PascalCase'],
+    ['Foo.bar', 'subcomponent not PascalCase'],
+    ['Foo_bar', 'no underscores'],
+    ['Foo1', 'no numbers'],
+    ['ALLCAPS', 'no all-uppercase']
+  ])('rejects %s (%s)', (displayName) => {
+    expect(isValidDisplayName(displayName)).toBe(false)
   })
 })

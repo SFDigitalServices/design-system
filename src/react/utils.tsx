@@ -72,3 +72,41 @@ export function classify(
     className: classes(element.props.className, ...classNames)
   })
 }
+
+/**
+ * Set the `displayName` of a React component and return it. This is
+ * particularly important for components created with {@link classed} because
+ * the default displayName that @tw-classed/react gives them is
+ * `TwComponent(tag)`. A component's `displayName` is used in both browser-based
+ * React dev tools and in Storybook code displays, so it should be meaningful.
+ *
+ * ```ts
+ * // displayNameTwComponent(span)
+ * const Bad = classed('span', 'text-black')
+ * // displayName: BlackText
+ * const BlackText = withDisplayName(classed('span', 'text-black'), 'BlackText')
+ * ```
+ */
+export function withDisplayName<T extends object>(
+  Component: T,
+  displayName: string
+) {
+  if (!isValidDisplayName(displayName)) {
+    throw new Error(
+      `Invalid displayName "${displayName}": use PascalCase or PascalCase.Subcomponent`
+    )
+  }
+  return Object.assign(Component, { displayName })
+}
+
+const PASCAL_CASE = /^[A-Z][a-zA-Z]+$/
+
+export function isValidDisplayName(displayName: string): boolean {
+  // empty and all uppercase don't need a regex test
+  if (!displayName || displayName.toUpperCase() === displayName) {
+    return false
+  }
+  return displayName.includes('.')
+    ? displayName.split('.').every(isValidDisplayName)
+    : PASCAL_CASE.test(displayName)
+}
