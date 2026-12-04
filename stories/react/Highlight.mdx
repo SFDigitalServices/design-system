@@ -1,0 +1,51 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import { Callout } from '../helpers'
+import * as HighlightStories from './Highlight.stories'
+
+<Meta of={HighlightStories} />
+
+# Highlight
+
+Highlights render links with images, headings (titles), and descriptions. Wrap
+one or more Highlight components in a [Grid] for layout.
+
+<Canvas of={HighlightStories.Highlights} />
+
+## Anatomy
+
+Highlight is a [compound component]. It requires an `href` attribute because it
+renders a link, and a required `image` prop to render the image. The heading and
+description are passed as children and should be rendered with the `Heading` and
+`Description` subcomponents:
+
+```tsx
+<Highlight
+  href="https://example.com"
+  image={
+    <img src="https://via.placeholder.com/1600x900/FF9933/000000" alt="placeholder" />
+  }
+>
+  <Highlight.Heading>This is the heading</Highlight.Heading>
+  <Highlight.Description>This is the description</Highlight.Description>
+</Highlight>
+```
+
+### Image
+
+The `image` prop takes a JSX element that must renders its own `className`.
+Classes are added to the element to position it within a 16:9 aspect ratio
+bounding box.
+
+### Heading
+
+Wrap the heading (title) of the link in `<Highlight.Heading>` as the first child
+of `<Highlight>`. The heading text should be no longer than 50 characters.
+
+### Description
+
+Wrap the description text in `<Highlight.Description>` after the heading in the
+`<Highlight>` component's children. The description text should be no longer
+than 120 characters. than 50 characters.
+
+[compound component]: https://vercel.com/academy/shadcn-ui/compound-components-and-advanced-composition
+[Grid]: ?path=/docs/react-grid--docs

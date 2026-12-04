@@ -72,3 +72,18 @@ export function classify(
     className: classes(element.props.className, ...classNames)
   })
 }
+
+/**
+ * Give a component function a `displayName` for React dev tools and Storybook
+ * docs:
+ *
+ * ```ts
+ * const BlackLink = withDisplayName(classed('a', 'text-black'), 'BlackLink')
+ * ```
+ */
+export function withDisplayName<T extends object>(
+  Component: T,
+  displayName: string
+) {
+  return Object.assign(Component, { displayName })
+}

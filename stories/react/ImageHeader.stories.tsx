@@ -2,7 +2,7 @@ import { Container, DisplayXXXl, ImageHeader } from '#src/react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
   HEADER_IMAGES,
-  MockSiteHeader,
+  PlaceholderSiteHeader,
   mappingInput,
   renderImage
 } from '../helpers'
@@ -27,7 +27,7 @@ const meta: Meta<ImageHeaderArgs> = {
   render({ heading, image }) {
     return (
       <>
-        <MockSiteHeader />
+        <PlaceholderSiteHeader />
         <ImageHeader image={renderImage(image)}>
           <DisplayXXXl>{heading}</DisplayXXXl>
         </ImageHeader>

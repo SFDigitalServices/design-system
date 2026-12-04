@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
   DEPARTMENT_LOGOS,
   HEADER_IMAGES,
-  MockSiteHeader,
+  PlaceholderSiteHeader,
   mappingInput,
   renderImage
 } from '../helpers'
@@ -49,7 +49,7 @@ const meta: Meta<PageHeaderArgs> = {
   render({ title, description, label, logo, image }) {
     return (
       <>
-        <MockSiteHeader />
+        <PlaceholderSiteHeader />
         <ImageHeader image={renderImage(image)}>
           <PageHeader
             title={title}
