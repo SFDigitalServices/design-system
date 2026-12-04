@@ -1,5 +1,11 @@
 import { render, screen } from '@testing-library/react'
-import { classed, classes, classify, isValidDisplayName } from './utils'
+import {
+  classed,
+  classes,
+  classify,
+  isValidDisplayName,
+  withDisplayName
+} from './utils'
 
 const H1 = classed('h1', 'foo bar', 'baz')
 const H2 = jest.fn((props) => <h2 {...props} />)
@@ -57,6 +63,22 @@ describe('classify()', () => {
   it('returns the element unchanged if no classes are provided', () => {
     const input = <hr className="m-0" />
     expect(classify(input, [''])).toEqual(input)
+  })
+})
+
+describe('withDisplayName()', () => {
+  it('sets displayName', () => {
+    const Component = function () {
+      return <></>
+    }
+    const X = withDisplayName(Component, 'Named')
+    expect(X).toHaveDisplayName('Named')
+  })
+
+  it('throws on invalid displayName', () => {
+    expect(() => withDisplayName(function () {}, 'x')).toThrow(
+      /Invalid displayName "x"/
+    )
   })
 })
 
