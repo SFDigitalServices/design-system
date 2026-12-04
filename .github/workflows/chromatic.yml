@@ -2,6 +2,8 @@ name: Chromatic publish
 
 on:
   push:
+    # branches must be set explicitly, otherwise `tags-ignore` alone stops branch pushes from triggering
+    branches: ['**']
     # don't build on release tags
     tags-ignore: ['**']
     # only build when files related to storybook/chromatic change
