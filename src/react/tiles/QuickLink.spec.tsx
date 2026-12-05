@@ -28,4 +28,11 @@ describe('QuickLink', () => {
     render(<QuickLink href="#" heading="No divider" />)
     expect(screen.getByRole('link')).not.toHaveClass('border-b-1')
   })
+
+  describe('subcomponents', () => {
+    it('have the right display names', () => {
+      expect(QuickLink.Heading).toHaveDisplayName('QuickLink.Heading')
+      expect(QuickLink.Icon).toHaveDisplayName('QuickLink.Icon')
+    })
+  })
 })
