@@ -57,7 +57,7 @@ describe('Text', () => {
       {
         name: 'HeadingXlSans',
         Component: HeadingXlSans,
-        className: ['text-heading-xl', 'font-body']
+        className: ['text-heading-xl', 'font-sans']
       },
       { name: 'LabelMd', Component: LabelMd, className: 'text-label-md' },
       { name: 'LabelSm', Component: LabelSm, className: 'text-label-sm' },

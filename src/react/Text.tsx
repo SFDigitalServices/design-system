@@ -1,17 +1,9 @@
 import type { ComponentProps } from 'react'
-import type { AnyComponent } from './types'
-import { classed } from './utils'
+import { classed, withDefaultProps, withDisplayName } from './utils'
 
-/**
- * These are the Tailwind classes necessary for each of our distinct text styles
- * that determine both the <Text> variants and variant components (<BodyText>,
- * etc.).
- *
- * FIXME: we shouldn't set margins here. Doing so means that we have to override
- * with !mb-* utilities (side note: isn't tailwind-merge supposed to handle
- * this?), and spacing decisions should be made at the component level.
- */
-export const TEXT_CLASSES = Object.freeze({
+const classes = Object.freeze
+
+export const TEXT_CLASSES = classes({
   body: 'font-body text-body',
   small: 'font-body text-small',
   headingXs: 'font-body text-heading-xs text-neutral900 mb-space-label',
@@ -25,7 +17,7 @@ export const TEXT_CLASSES = Object.freeze({
   headingXl:
     'font-slab text-heading-xl lg:text-desktop-heading-xl text-neutral900 mb-space-body',
   headingXlSans:
-    'font-body text-heading-xl lg:text-desktop-heading-xl text-neutral900 mb-space-body',
+    'font-sans text-heading-xl lg:text-desktop-heading-xl text-neutral900 mb-space-body',
   headingXXl:
     'font-slab text-heading-xxl lg:text-desktop-heading-xxl text-neutral900 mb-space-body',
   displayLg: 'font-body text-display-lg lg:text-desktop-display-lg',
@@ -41,12 +33,17 @@ export const TEXT_CLASSES = Object.freeze({
   labelMd: 'font-body text-label-md mb-space-body'
 })
 
-export type TextVariant = keyof typeof TEXT_CLASSES
-
-export const Text = classed(
-  // FIXME: this should render a div
-  'span' as AnyComponent,
-  {
+/**
+ * These are the Tailwind classes necessary for each of our distinct text styles
+ * that determine both the <Text> variants and variant components (<BodyText>,
+ * etc.).
+ *
+ * FIXME: we shouldn't set margins here. Doing so means that we have to override
+ * with !mb-* utilities (side note: isn't tailwind-merge supposed to handle
+ * this?), and spacing decisions should be made at the component level.
+ */
+export const Text = withDisplayName(
+  classed('span', {
     variants: {
       variant: TEXT_CLASSES,
       romanType: {
@@ -54,35 +51,89 @@ export const Text = classed(
         sans: 'font-body'
       }
     }
-  }
+  }),
+  'Text'
 )
 
 export type TextProps = ComponentProps<typeof Text>
 
-function createVariant(variant: TextVariant) {
-  return function TextVariant(props: Omit<TextProps, 'variant'>) {
-    return <Text variant={variant} {...props} />
-  }
-}
+export type TextVariant = NonNullable<TextProps['variant']>
 
-export const BodyText = createVariant('body')
-export const SmallText = createVariant('small')
-export const HeadingXs = createVariant('headingXs')
-export const HeadingSm = createVariant('headingSm')
-export const HeadingMd = createVariant('headingMd')
-export const HeadingLg = createVariant('headingLg')
-export const HeadingLgListItem = createVariant('headingLgListItem')
-export const HeadingXl = createVariant('headingXl')
-export const HeadingXlSans = createVariant('headingXlSans')
-export const HeadingXXl = createVariant('headingXXl')
-export const DisplayLg = createVariant('displayLg')
-export const DisplayXXXl = createVariant('displayXXXl')
-export const Monospace = createVariant('mono')
+/**
+ * FIXME: these should use withFixedProps() because overriding the `variant`
+ * doesn't make sense.
+ */
+
+export const BodyText = withDefaultProps(Text, { variant: 'body' }, 'BodyText')
+export const SmallText = withDefaultProps(
+  Text,
+  { variant: 'small' },
+  'SmallText'
+)
+export const HeadingXs = withDefaultProps(
+  Text,
+  { variant: 'headingXs' },
+  'HeadingXs'
+)
+export const HeadingSm = withDefaultProps(
+  Text,
+  { variant: 'headingSm' },
+  'HeadingSm'
+)
+export const HeadingMd = withDefaultProps(
+  Text,
+  { variant: 'headingMd' },
+  'HeadingMd'
+)
+export const HeadingLg = withDefaultProps(
+  Text,
+  { variant: 'headingLg' },
+  'HeadingLg'
+)
+export const HeadingLgListItem = withDefaultProps(
+  Text,
+  {
+    variant: 'headingLgListItem'
+  },
+  'HeadingLgListItem'
+)
+export const HeadingXl = withDefaultProps(
+  Text,
+  { variant: 'headingXl' },
+  'HeadingXl'
+)
+export const HeadingXlSans = withDefaultProps(
+  Text,
+  {
+    variant: 'headingXlSans'
+  },
+  'HeadingXlSans'
+)
+export const HeadingXXl = withDefaultProps(
+  Text,
+  { variant: 'headingXXl' },
+  'HeadingXXl'
+)
+export const DisplayLg = withDefaultProps(
+  Text,
+  { variant: 'displayLg' },
+  'DisplayLg'
+)
+export const DisplayXXXl = withDefaultProps(
+  Text,
+  { variant: 'displayXXXl' },
+  'DisplayXXXl'
+)
+export const Monospace = withDefaultProps(
+  Text,
+  { variant: 'mono' },
+  'Monospace'
+)
 /**
  * @deprecated This has the same exact style as {@link BodyText}, and will be
  * removed in a future major version.
  */
-export const Label = createVariant('label')
-export const LabelXs = createVariant('labelXs')
-export const LabelSm = createVariant('labelSm')
-export const LabelMd = createVariant('labelMd')
+export const Label = withDefaultProps(Text, { variant: 'label' }, 'Label')
+export const LabelXs = withDefaultProps(Text, { variant: 'labelXs' }, 'LabelXs')
+export const LabelSm = withDefaultProps(Text, { variant: 'labelSm' }, 'LabelSm')
+export const LabelMd = withDefaultProps(Text, { variant: 'labelMd' }, 'LabelMd')
