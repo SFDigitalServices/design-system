@@ -143,7 +143,7 @@ describe('withDefaultProps()', () => {
       expect(Component).toHaveDisplayName('Foo')
     })
 
-    it('makes required _default_ props optional', () => {
+    it('makes required props optional', () => {
       function RequiredHref(props: { href: string }) {
         return <a {...props}>link</a>
       }
