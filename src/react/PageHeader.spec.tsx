@@ -3,6 +3,10 @@ import { PageHeader } from './PageHeader'
 import { PageLabel } from './PageLabel'
 
 describe('PageHeader', () => {
+  it('has the right displayName', () => {
+    expect(PageHeader).toHaveDisplayName('PageHeader')
+  })
+
   it('renders a responsively positioned logo', () => {
     render(<PageHeader title="Yo" logo={<img src="foo.jpg" />} />)
     const images = screen.getAllByRole('img')

@@ -77,7 +77,6 @@ export const Link: ButtonStory = {
 
 export const LinkTag: ButtonStory = {
   args: {
-    // @ts-expect-error derp
     as: 'a',
     href: '#',
     variant: 'link'

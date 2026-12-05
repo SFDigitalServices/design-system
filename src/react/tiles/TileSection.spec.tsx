@@ -4,6 +4,10 @@ import { TileSection } from './TileSection'
 import { TileSet } from './TileSet'
 
 describe('TileSection', () => {
+  it('has the right displayName', () => {
+    expect(TileSection).toHaveDisplayName('TileSection')
+  })
+
   it('renders the children in a container', () => {
     render(
       <TileSection>

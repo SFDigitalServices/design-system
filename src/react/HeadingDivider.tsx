@@ -1,6 +1,6 @@
-import { classed } from './utils'
+import { classed, withDisplayName } from './utils'
 
-export const HeadingDivider = classed(
-  'div',
-  'w-[58px] h-4 rounded bg-theme-accent'
+export const HeadingDivider = withDisplayName(
+  classed('div', 'w-[58px] h-4 rounded bg-theme-accent'),
+  'HeadingDivider'
 )
