@@ -1,8 +1,9 @@
 import type { ComponentProps } from 'react'
+import type { AnyComponent } from './types'
 import { classed, withDisplayName } from './utils'
 
 export const Link = withDisplayName(
-  classed('a', 'text-primary500 cursor-pointer'),
+  classed('a' as AnyComponent, 'text-primary500 cursor-pointer'),
   'Link'
 )
 

@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import type { AnyComponent } from './types'
 import { classed, withDefaultProps, withDisplayName } from './utils'
 
 const classes = Object.freeze
@@ -43,7 +44,7 @@ export const TEXT_CLASSES = classes({
  * this?), and spacing decisions should be made at the component level.
  */
 export const Text = withDisplayName(
-  classed('span', {
+  classed('span' as AnyComponent, {
     variants: {
       variant: TEXT_CLASSES,
       romanType: {
