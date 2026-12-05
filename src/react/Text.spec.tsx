@@ -1,93 +1,72 @@
-import React from 'react'
 import { render, screen } from '@testing-library/react'
+import React from 'react'
 import {
-  Text,
   BodyText,
-  SmallText,
-  HeadingXs,
-  HeadingSm,
-  HeadingMd,
-  HeadingXl,
   DisplayLg,
   DisplayXXXl,
-  Monospace
+  HeadingLg,
+  HeadingLgListItem,
+  HeadingMd,
+  HeadingSm,
+  HeadingXXl,
+  HeadingXl,
+  HeadingXlSans,
+  HeadingXs,
+  LabelMd,
+  LabelSm,
+  LabelXs,
+  Monospace,
+  SmallText,
+  Text
 } from './Text'
 
 describe('Text', () => {
-  it('renders a styled Text element', () => {
+  it('renders a span with no class by default', () => {
     render(<Text>Hi!</Text>)
-
     const text = screen.getByText('Hi!')
     expect(text).toBeInTheDocument()
+    expect(text).toHaveAttribute('class', '')
   })
 
-  it('renders a styled BodyText element', () => {
-    render(<BodyText>Hi!</BodyText>)
-
-    const text = screen.getByText('Hi!')
-    expect(text).toBeInTheDocument()
-  })
-
-  it('renders a styled SmallText element', () => {
-    render(<SmallText>Hi!</SmallText>)
-
-    const text = screen.getByText('Hi!')
-    expect(text).toBeInTheDocument()
-  })
-
-  it('renders a styled HeadingXs element', () => {
-    render(<HeadingXs>Hi!</HeadingXs>)
-
-    const text = screen.getByText('Hi!')
-    expect(text).toBeInTheDocument()
-  })
-
-  it('renders a styled HeadingSm element', () => {
-    render(<HeadingSm>Hi!</HeadingSm>)
-
-    const text = screen.getByText('Hi!')
-    expect(text).toBeInTheDocument()
-  })
-
-  it('renders a styled HeadingMd element', () => {
-    render(<HeadingMd>Hi!</HeadingMd>)
-
-    const text = screen.getByText('Hi!')
-    expect(text).toBeInTheDocument()
-  })
-
-  it('renders a styled HeadingXl element', () => {
-    render(<HeadingXl>Hi!</HeadingXl>)
-
-    const text = screen.getByText('Hi!')
-    expect(text).toBeInTheDocument()
-  })
-
-  it('renders a styled TitleXl element', () => {
-    render(<HeadingXl>Hi!</HeadingXl>)
-
-    const text = screen.getByText('Hi!')
-    expect(text).toBeInTheDocument()
-  })
-
-  it('renders a styled DisplayLg element', () => {
-    render(<DisplayLg>Hi!</DisplayLg>)
-
-    const text = screen.getByText('Hi!')
-    expect(text).toBeInTheDocument()
-  })
-
-  it('renders a styled DisplayXXXl element', () => {
-    render(<DisplayXXXl>Hi!</DisplayXXXl>)
-
-    const text = screen.getByText('Hi!')
-    expect(text).toBeInTheDocument()
-  })
-
-  it('renders a styled Monospace element', () => {
-    render(<Monospace>Hi!</Monospace>)
-
-    const text = screen.getByText('Hi!')
-    expect(text).toBeInTheDocument()
+  describe('variants', () => {
+    it.each([
+      { name: 'BodyText', Component: BodyText, className: 'text-body' },
+      { name: 'SmallText', Component: SmallText, className: 'text-small' },
+      { name: 'HeadingXs', Component: HeadingXs, className: 'text-heading-xs' },
+      { name: 'HeadingSm', Component: HeadingSm, className: 'text-heading-sm' },
+      { name: 'HeadingMd', Component: HeadingMd, className: 'text-heading-md' },
+      { name: 'HeadingLg', Component: HeadingLg, className: 'text-heading-lg' },
+      {
+        name: 'HeadingLgListItem',
+        Component: HeadingLgListItem,
+        className: 'text-heading-lg-li'
+      },
+      { name: 'HeadingXl', Component: HeadingXl, className: 'text-heading-xl' },
+      {
+        name: 'HeadingXXl',
+        Component: HeadingXXl,
+        className: 'text-heading-xxl'
+      },
+      { name: 'DisplayLg', Component: DisplayLg, className: 'text-display-lg' },
+      {
+        name: 'DisplayXXXl',
+        Component: DisplayXXXl,
+        className: 'text-display-xxxl'
+      },
+      { name: 'Monospace', Component: Monospace, className: 'font-monospace' },
+      {
+        name: 'HeadingXlSans',
+        Component: HeadingXlSans,
+        className: ['text-heading-xl', 'font-body']
+      },
+      { name: 'LabelMd', Component: LabelMd, className: 'text-label-md' },
+      { name: 'LabelSm', Component: LabelSm, className: 'text-label-sm' },
+      { name: 'LabelXs', Component: LabelXs, className: 'text-label-xs' }
+    ])('$name renders class="$className', ({ Component, className }) => {
+      render(<Component>Hi!</Component>)
+      expect(screen.getByText('Hi!')).toHaveClass(
+        ...(Array.isArray(className) ? className : [className])
+      )
+    })
   })
 })
