@@ -1,23 +1,4 @@
-import { getDisplayName, isValidDisplayName } from './internal'
-
-describe('isValidDisplayName()', () => {
-  it.each(['A', 'Button', 'IconX', 'Button.Secondary', 'Button.Primary.Icon'])(
-    'accepts %s',
-    (displayName) => {
-      expect(isValidDisplayName(displayName)).toBe(true)
-    }
-  )
-
-  it.each([
-    ['foo', 'not PascalCase'],
-    ['Foo.bar', 'subcomponent not PascalCase'],
-    ['Foo_bar', 'no underscores'],
-    ['Foo1', 'no numbers'],
-    ['ALLCAPS', 'no all-uppercase']
-  ])('rejects %s (%s)', (displayName) => {
-    expect(isValidDisplayName(displayName)).toBe(false)
-  })
-})
+import { getDisplayName } from './internal'
 
 describe('getDisplayName()', () => {
   it('gets displayName', () => {

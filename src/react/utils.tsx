@@ -9,7 +9,7 @@ import { cloneElement, forwardRef } from 'react'
 import type { ClassNameValue } from 'tailwind-merge'
 import { extendTailwindMerge } from 'tailwind-merge'
 import { fontSize } from '../theme/typography'
-import { getDisplayName, isValidDisplayName } from './internal'
+import { getDisplayName } from './internal'
 
 const twMerge = extendTailwindMerge({
   classGroups: {
@@ -142,10 +142,5 @@ export function withDisplayName<T extends object>(
   Component: T,
   displayName: string
 ) {
-  if (!isValidDisplayName(displayName)) {
-    throw new Error(
-      `Invalid displayName "${displayName}": use PascalCase or PascalCase.Subcomponent`
-    )
-  }
   return Object.assign(Component, { displayName })
 }

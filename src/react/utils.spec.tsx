@@ -76,12 +76,6 @@ describe('withDisplayName()', () => {
     const X = withDisplayName(Component, 'Named')
     expect(X).toHaveDisplayName('Named')
   })
-
-  it('throws on invalid displayName', () => {
-    expect(() => withDisplayName(function () {}, 'x')).toThrow(
-      /Invalid displayName "x"/
-    )
-  })
 })
 
 describe('withDefaultProps()', () => {
