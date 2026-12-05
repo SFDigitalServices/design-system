@@ -1,6 +1,11 @@
 import { createClassed } from '@tw-classed/react'
-import type { ComponentProps, ElementType, ReactElement } from 'react'
-import { cloneElement } from 'react'
+import type {
+  ComponentPropsWithoutRef,
+  ElementRef,
+  ElementType,
+  ReactElement
+} from 'react'
+import { cloneElement, forwardRef } from 'react'
 import type { ClassNameValue } from 'tailwind-merge'
 import { extendTailwindMerge } from 'tailwind-merge'
 import { fontSize } from '../theme/typography'
@@ -81,16 +86,21 @@ export function classify(
  */
 export function withDefaultProps<
   T extends ElementType,
-  Defaults extends Partial<ComponentProps<T>>
+  Defaults extends Partial<ComponentPropsWithoutRef<T>>
 >(Component: T, defaults: Defaults, displayName?: string) {
   // ElementType<any> lets us spread props without casting
   const Element: ElementType = Component
-  return withDisplayName(function WithDefaultProps(
-    // the new component may omit the defaults, so we can be more lax here
-    props: Omit<ComponentProps<T>, keyof Defaults> & Partial<Defaults>
-  ) {
-    return <Element {...defaults} {...props} />
-  }, displayName || getDisplayName(Component))
+  return withDisplayName(
+    // React 18 function components don't receive `ref` as a prop
+    forwardRef<
+      ElementRef<T>,
+      // the new component may omit the defaults, so we can be more lax here
+      Omit<ComponentPropsWithoutRef<T>, keyof Defaults> & Partial<Defaults>
+    >(function WithDefaultProps(props, ref) {
+      return <Element {...defaults} {...props} ref={ref} />
+    }),
+    displayName || getDisplayName(Component)
+  )
 }
 
 /**
@@ -101,15 +111,17 @@ export function withDefaultProps<
  */
 export function withFixedProps<
   T extends ElementType,
-  Fixed extends Partial<ComponentProps<T>>
+  Fixed extends Partial<ComponentPropsWithoutRef<T>>
 >(Component: T, fixed: Fixed, displayName?: string) {
   const Element: ElementType = Component
-  return withDisplayName(function WithFixedProps(
-    props: Omit<ComponentProps<T>, keyof Fixed>
-  ) {
-    return <Element {...props} {...fixed} />
-  },
-  displayName || getDisplayName(Component))
+  return withDisplayName(
+    forwardRef<ElementRef<T>, Omit<ComponentPropsWithoutRef<T>, keyof Fixed>>(
+      function WithFixedProps(props, ref) {
+        return <Element {...props} {...fixed} ref={ref} />
+      }
+    ),
+    displayName || getDisplayName(Component)
+  )
 }
 
 /**
