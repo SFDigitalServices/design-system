@@ -120,10 +120,10 @@ export function withFixedProps<
  * React dev tools and in Storybook code displays, so it should be meaningful.
  *
  * ```ts
- * // displayNameTwComponent(span)
+ * // displayName: TwComponent(span)
  * const Bad = classed('span', 'text-black')
  * // displayName: BlackText
- * const BlackText = withDisplayName(classed('span', 'text-black'), 'BlackText')
+ * const Good = withDisplayName(classed('span', 'text-black'), 'BlackText')
  * ```
  */
 export function withDisplayName<T extends object>(
