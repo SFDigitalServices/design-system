@@ -4,6 +4,7 @@ import { cloneElement } from 'react'
 import type { ClassNameValue } from 'tailwind-merge'
 import { extendTailwindMerge } from 'tailwind-merge'
 import { fontSize } from '../theme/typography'
+import { getDisplayName, isValidDisplayName } from './internal'
 
 const twMerge = extendTailwindMerge({
   classGroups: {
@@ -135,39 +136,4 @@ export function withDisplayName<T extends object>(
     )
   }
   return Object.assign(Component, { displayName })
-}
-
-const PASCAL_CASE = /^[A-Z][a-zA-Z]*$/
-
-/**
- * Returns true if the provided string is PascalCase or dot-separated PascalCase
- * (e.g. `FooBar.Baz`).
- */
-export function isValidDisplayName(displayName: string): boolean {
-  // empty and all uppercase don't need a regex test
-  if (
-    !displayName ||
-    // single-character names are okay
-    (displayName.length > 1 && displayName.toUpperCase() === displayName)
-  ) {
-    return false
-  }
-  return displayName.includes('.')
-    ? displayName.split('.').every(isValidDisplayName)
-    : PASCAL_CASE.test(displayName)
-}
-
-function getDisplayName(Component: ElementType) {
-  return typeof Component === 'string'
-    ? pascalCaseWord(Component)
-    : Component.displayName || Component.name
-}
-
-function pascalCaseWord(word: string) {
-  return word
-    .split('-')
-    .map((word) => {
-      return word.charAt(0).toUpperCase() + word.substring(1).toLowerCase()
-    })
-    .join('')
 }
