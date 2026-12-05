@@ -62,7 +62,8 @@ describe('Text', () => {
       { name: 'LabelMd', Component: LabelMd, className: 'text-label-md' },
       { name: 'LabelSm', Component: LabelSm, className: 'text-label-sm' },
       { name: 'LabelXs', Component: LabelXs, className: 'text-label-xs' }
-    ])('$name renders class="$className', ({ Component, className }) => {
+    ])('$name renders class="$className', ({ Component, name, className }) => {
+      expect(Component).toHaveDisplayName(name)
       render(<Component>Hi!</Component>)
       expect(screen.getByText('Hi!')).toHaveClass(
         ...(Array.isArray(className) ? className : [className])
