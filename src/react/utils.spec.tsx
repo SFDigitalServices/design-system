@@ -143,6 +143,15 @@ describe('withDefaultProps()', () => {
       expect(Component).toHaveDisplayName('Foo')
     })
 
+    it('makes required _default_ props optional', () => {
+      function RequiredHref(props: { href: string }) {
+        return <a {...props}>link</a>
+      }
+      const Link = withDefaultProps(RequiredHref, { href: '#' })
+      // FIXME: why doesn't ts flag children as invalid here?
+      render(<Link>hi</Link>)
+    })
+
     it('applies default props', () => {
       render(<Button>click</Button>)
       expect(screen.getByRole('button')).toHaveClass('bg-primary500')

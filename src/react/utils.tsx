@@ -94,8 +94,13 @@ export function withDefaultProps<
     // React 18 function components don't receive `ref` as a prop
     forwardRef<
       ElementRef<T>,
-      // the new component may omit the defaults, so we can be more lax here
-      Omit<ComponentPropsWithoutRef<T>, keyof Defaults> & Partial<Defaults>
+      /**
+       * The new component may omit the defaults, so we can be more lax here.
+       * This omits the default props then adds them back in as optional, so if
+       * you pass a required prop as a default, it becomes optional.
+       */
+      Omit<ComponentPropsWithoutRef<T>, keyof Defaults> &
+        Partial<ComponentPropsWithoutRef<T>>
     >(function WithDefaultProps(props, ref) {
       return <Element {...defaults} {...props} ref={ref} />
     }),
