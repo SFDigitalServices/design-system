@@ -2,8 +2,6 @@ import type { ComponentProps } from 'react'
 import type { AnyComponent } from './types'
 import { classed, withDefaultProps, withDisplayName } from './utils'
 
-const classes = Object.freeze
-
 /**
  * These are the Tailwind classes necessary for each of our distinct text styles
  * that determine both the <Text> variants and variant components (<BodyText>,
@@ -13,7 +11,7 @@ const classes = Object.freeze
  * with !mb-* utilities (side note: shouldn't tailwind-merge handle this?), and
  * spacing decisions should be made at the component level.
  */
-export const TEXT_CLASSES = classes({
+export const TEXT_CLASSES = Object.freeze({
   body: 'font-body text-body',
   small: 'font-body text-small',
   headingXs: 'font-body text-heading-xs text-neutral900 mb-space-label',
@@ -44,6 +42,7 @@ export const TEXT_CLASSES = classes({
 })
 
 export const Text = withDisplayName(
+  // FIXME: this should render a div. The cast keeps `as` polymorphic.
   classed('span' as AnyComponent, {
     variants: {
       variant: TEXT_CLASSES,
