@@ -4,6 +4,15 @@ import { classed, withDefaultProps, withDisplayName } from './utils'
 
 const classes = Object.freeze
 
+/**
+ * These are the Tailwind classes necessary for each of our distinct text styles
+ * that determine both the <Text> variants and variant components (<BodyText>,
+ * etc.).
+ *
+ * FIXME: we shouldn't set margins here. Doing so means that we have to override
+ * with !mb-* utilities (side note: isn't tailwind-merge supposed to handle
+ * this?), and spacing decisions should be made at the component level.
+ */
 export const TEXT_CLASSES = classes({
   body: 'font-body text-body',
   small: 'font-body text-small',
@@ -34,15 +43,6 @@ export const TEXT_CLASSES = classes({
   labelMd: 'font-body text-label-md mb-space-body'
 })
 
-/**
- * These are the Tailwind classes necessary for each of our distinct text styles
- * that determine both the <Text> variants and variant components (<BodyText>,
- * etc.).
- *
- * FIXME: we shouldn't set margins here. Doing so means that we have to override
- * with !mb-* utilities (side note: isn't tailwind-merge supposed to handle
- * this?), and spacing decisions should be made at the component level.
- */
 export const Text = withDisplayName(
   classed('span' as AnyComponent, {
     variants: {
