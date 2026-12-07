@@ -10,8 +10,8 @@ const classes = Object.freeze
  * etc.).
  *
  * FIXME: we shouldn't set margins here. Doing so means that we have to override
- * with !mb-* utilities (side note: isn't tailwind-merge supposed to handle
- * this?), and spacing decisions should be made at the component level.
+ * with !mb-* utilities (side note: shouldn't tailwind-merge handle this?), and
+ * spacing decisions should be made at the component level.
  */
 export const TEXT_CLASSES = classes({
   body: 'font-body text-body',
