@@ -1,3 +1,15 @@
+# v4.1.0 (Mon Dec 07 2026)
+
+#### 🚀 Enhancement
+
+- feat: give all React components a display name [#188](https://github.com/SFDigitalServices/design-system/pull/188) ([@shawnbot](https://github.com/shawnbot))
+
+#### Authors: 1
+
+- Shawn Allen ([@shawnbot](https://github.com/shawnbot))
+
+---
+
 # v4.0.3 (Mon Dec 07 2026)
 
 
