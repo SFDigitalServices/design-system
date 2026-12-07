@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react'
-import { BrandedHeading } from './BrandedHeading'
+import { BrandedDivider, BrandedHeading } from './BrandedHeading'
 
 describe('BrandedHeading', () => {
   it('has the right displayName', () => {
     expect(BrandedHeading).toHaveDisplayName('BrandedHeading')
+    expect(BrandedDivider).toHaveDisplayName('BrandedDivider')
   })
 
   it('renders its children', () => {
