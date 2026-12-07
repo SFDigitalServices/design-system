@@ -77,6 +77,7 @@ export const Link: ButtonStory = {
 
 export const LinkTag: ButtonStory = {
   args: {
+    // @ts-expect-error as isn't in the literal typed props
     as: 'a',
     href: '#',
     variant: 'link'

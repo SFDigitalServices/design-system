@@ -1,5 +1,4 @@
 import type { ComponentProps } from 'react'
-import type { AnyComponent } from './types'
 import { classed, classes, withDisplayName } from './utils'
 
 export const BUTTON_VARIANTS = {
@@ -93,7 +92,7 @@ export const BUTTON_VARIANTS = {
 } as const
 
 export const Button = withDisplayName(
-  classed('button' as AnyComponent, BUTTON_VARIANTS),
+  classed('button', BUTTON_VARIANTS),
   'Button'
 )
 

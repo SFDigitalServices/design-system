@@ -1,9 +1,8 @@
 import type { ComponentProps } from 'react'
-import type { AnyComponent } from './types'
 import { classed, withDisplayName } from './utils'
 
 export const Grid = withDisplayName(
-  classed('div' as AnyComponent, {
+  classed('div', {
     base: 'grid grid-cols-6 md:grid-cols-12 gap-20 md:gap-28',
     variants: {
       inline: {

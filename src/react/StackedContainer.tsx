@@ -1,11 +1,11 @@
 import type { ComponentProps } from 'react'
-import type { AnyComponent } from './types'
 import { classed, withDisplayName } from './utils'
 
 export const StackedContainer = withDisplayName(
-  classed('div' as AnyComponent, {
+  classed('div', {
     base: 'flex flex-col md:flex-row w-full gap-16',
     defaultProps: {
+      // @ts-expect-error data-test-id isn't in the literal typed props
       'data-testid': 'stacked-content-container'
     }
   }),
