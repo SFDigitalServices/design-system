@@ -1,9 +1,15 @@
 import { createClassed } from '@tw-classed/react'
-import type { ReactElement } from 'react'
-import { cloneElement } from 'react'
+import type {
+  ComponentPropsWithoutRef,
+  ElementRef,
+  ElementType,
+  ReactElement
+} from 'react'
+import { cloneElement, forwardRef } from 'react'
 import type { ClassNameValue } from 'tailwind-merge'
 import { extendTailwindMerge } from 'tailwind-merge'
 import { fontSize } from '../theme/typography'
+import { getDisplayName } from './internal'
 
 const twMerge = extendTailwindMerge({
   classGroups: {
@@ -71,4 +77,75 @@ export function classify(
   return cloneElement(element, {
     className: classes(element.props.className, ...classNames)
   })
+}
+
+/**
+ * Create a component that renders the provided component with default props,
+ * which may be overridden. If a `displayName` is omitted in the third argument,
+ * the new component will inherit the name of the provided one.
+ */
+export function withDefaultProps<
+  T extends ElementType,
+  Defaults extends Partial<ComponentPropsWithoutRef<T>>
+>(Component: T, defaults: Defaults, displayName?: string) {
+  // ElementType<any> lets us spread props without casting
+  const Element: ElementType = Component
+  return withDisplayName(
+    // React 18 function components don't receive `ref` as a prop
+    forwardRef<
+      ElementRef<T>,
+      /**
+       * The new component may omit the defaults, so we can be more lax here.
+       * This omits the default props then adds them back in as optional, so if
+       * you pass a required prop as a default, it becomes optional.
+       */
+      Omit<ComponentPropsWithoutRef<T>, keyof Defaults> &
+        Partial<ComponentPropsWithoutRef<T>>
+    >(function WithDefaultProps(props, ref) {
+      return <Element {...defaults} {...props} ref={ref} />
+    }),
+    displayName || getDisplayName(Component)
+  )
+}
+
+/**
+ * Create a new component that _always_ receives the provided props. The new
+ * component's props type omits keys of the fixed props. If a `displayName` is
+ * omitted in the third argument, the new component will inherit the name of the
+ * provided one.
+ */
+export function withFixedProps<
+  T extends ElementType,
+  Fixed extends Partial<ComponentPropsWithoutRef<T>>
+>(Component: T, fixed: Fixed, displayName?: string) {
+  const Element: ElementType = Component
+  return withDisplayName(
+    forwardRef<ElementRef<T>, Omit<ComponentPropsWithoutRef<T>, keyof Fixed>>(
+      function WithFixedProps(props, ref) {
+        return <Element {...props} {...fixed} ref={ref} />
+      }
+    ),
+    displayName || getDisplayName(Component)
+  )
+}
+
+/**
+ * Set the `displayName` of a React component and return it. This is
+ * particularly important for components created with {@link classed} because
+ * the default displayName that @tw-classed/react gives them is
+ * `TwComponent(tag)`. A component's `displayName` is used in both browser-based
+ * React dev tools and in Storybook code displays, so it should be meaningful.
+ *
+ * ```ts
+ * // displayName: TwComponent(span)
+ * const Bad = classed('span', 'text-black')
+ * // displayName: BlackText
+ * const Good = withDisplayName(classed('span', 'text-black'), 'BlackText')
+ * ```
+ */
+export function withDisplayName<T extends object>(
+  Component: T,
+  displayName: string
+) {
+  return Object.assign(Component, { displayName })
 }
