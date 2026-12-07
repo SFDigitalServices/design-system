@@ -8,7 +8,7 @@ import type { ElementType } from 'react'
 export function getDisplayName(Component: ElementType) {
   return typeof Component === 'string'
     ? pascalCaseWord(Component)
-    : Component.displayName || Component.name
+    : Component.displayName || Component.name || 'UnknownComponent'
 }
 
 /**

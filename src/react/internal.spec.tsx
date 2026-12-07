@@ -1,4 +1,6 @@
+import { memo } from 'react'
 import { getDisplayName } from './internal'
+import { withDisplayName } from './utils'
 
 describe('getDisplayName()', () => {
   it('gets displayName', () => {
@@ -22,6 +24,35 @@ describe('getDisplayName()', () => {
         return <a>yo</a>
       })
     ).toBe('Foo')
+  })
+
+  it('returns UnknownComponent for anonymous functions', () => {
+    expect(
+      getDisplayName(function () {
+        return <>hello</>
+      })
+    ).toBe('UnknownComponent')
+    expect(getDisplayName(() => <>hi</>)).toBe('UnknownComponent')
+  })
+
+  it('returns UnknownComponent for memoized components', () => {
+    expect(
+      getDisplayName(
+        memo(function Derp() {
+          return <>hi</>
+        })
+      )
+    ).toBe('UnknownComponent')
+  })
+
+  it('can assign displayName to memoized components', () => {
+    const Component = withDisplayName(
+      memo(function Derp() {
+        return <>hi</>
+      }),
+      'Memoized'
+    )
+    expect(getDisplayName(Component)).toBe('Memoized')
   })
 
   describe('HTML element names', () => {
