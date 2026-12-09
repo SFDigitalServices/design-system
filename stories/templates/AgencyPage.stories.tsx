@@ -117,9 +117,9 @@ const meta: Meta<AgencyPageArgs> = {
                   )}
                   key={i}
                 >
-                  <ImageCard.Heading>
+                  <ImageCard.HeadingLg>
                     ImageCard title reaches the 50 character max limit
-                  </ImageCard.Heading>
+                  </ImageCard.HeadingLg>
                   <ImageCard.Description>
                     The highlight component description must not exceed 120
                     characters and should be kept between 80 and 100 characters
