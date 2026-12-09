@@ -1,8 +1,12 @@
-import React from 'react'
 import { render, screen } from '@testing-library/react'
+import React from 'react'
 import { Tile } from './Tile'
 
 describe('Tile', () => {
+  it('has the right displayName', () => {
+    expect(Tile).toHaveDisplayName('Tile')
+  })
+
   it('renders a link with a heading', () => {
     render(<Tile heading="Tile heading" href="/" />)
 
@@ -67,18 +71,23 @@ describe('Tile', () => {
   describe('subcomponents', () => {
     it('Tile.Link is a component', () => {
       expect(typeof Tile.Link).toBe('object')
+      expect(Tile.Link).toHaveDisplayName('Tile.Link')
     })
     it('Tile.Content is a component', () => {
       expect(typeof Tile.Content).toBe('object')
+      expect(Tile.Content).toHaveDisplayName('Tile.Content')
     })
     it('Tile.Heading is a component', () => {
       expect(typeof Tile.Heading).toBe('object')
+      expect(Tile.Heading).toHaveDisplayName('Tile.Heading')
     })
     it('Tile.Icon is a component', () => {
       expect(typeof Tile.Icon).toBe('function')
+      expect(Tile.Icon).toHaveDisplayName('Tile.Icon')
     })
     it('Tile.Description is a component', () => {
       expect(typeof Tile.Description).toBe('object')
+      expect(Tile.Description).toHaveDisplayName('Tile.Description')
     })
   })
 })

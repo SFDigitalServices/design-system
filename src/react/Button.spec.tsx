@@ -2,6 +2,10 @@ import { render, screen } from '@testing-library/react'
 import { Button } from './Button'
 
 describe('Button', () => {
+  it('has the right displayName', () => {
+    expect(Button).toHaveDisplayName('Button')
+  })
+
   it('renders a button', () => {
     render(<Button>hi</Button>)
     const button = screen.getByRole('button', { name: 'hi' })

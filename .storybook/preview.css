@@ -4,6 +4,8 @@
 @tailwind utilities;
 @tailwind variants;
 
-body {
-  @apply bg-white;
+@layer base {
+  body {
+    @apply bg-white;
+  }
 }

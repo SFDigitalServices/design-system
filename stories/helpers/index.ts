@@ -3,6 +3,7 @@ import { cloneElement, isValidElement } from 'react'
 export * from './Callout'
 export * from './decorators'
 export * from './placeholders'
+export * from './modes'
 export * from './shared-args'
 
 export function disableArgs<T extends string>(...args: T[]) {

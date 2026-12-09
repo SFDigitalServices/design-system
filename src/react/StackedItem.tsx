@@ -14,13 +14,13 @@ export type StackedItemProps = ComponentProps<typeof StyledItem> & {
   headingAs?: string
 }
 
-export const StackedItem = ({
+export function StackedItem({
   icon: Icon = null,
   headingAs = 'p',
   title = '',
   children,
   ...rest
-}: StackedItemProps) => {
+}: StackedItemProps) {
   // TODO: handle icons as paths instead of assuming an Icon element
   return (
     <StyledItem data-testid="stacked-content-item" {...rest}>
