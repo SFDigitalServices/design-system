@@ -1,7 +1,7 @@
 import {
   Container,
   Grid,
-  Highlight,
+  ImageCard,
   ImageHeader,
   Link,
   PageHeader,
@@ -71,7 +71,7 @@ const meta: Meta<AgencyPageArgs> = {
       name: 'Show spotlight 1'
     },
     highlightCount: {
-      name: 'Highlights',
+      name: 'ImageCards',
       type: 'number',
       control: {
         min: 0,
@@ -110,22 +110,22 @@ const meta: Meta<AgencyPageArgs> = {
           <Container className="py-20 md:py-28">
             <Grid>
               {Array.from({ length: args.highlightCount }).map((_, i) => (
-                <Highlight
+                <ImageCard
                   href="#"
                   image={renderImage(
                     'https://via.placeholder.com/1600x900/eff0f0/000000'
                   )}
                   key={i}
                 >
-                  <Highlight.Heading>
-                    Highlight title reaches the 50 character max limit
-                  </Highlight.Heading>
-                  <Highlight.Description>
+                  <ImageCard.Heading>
+                    ImageCard title reaches the 50 character max limit
+                  </ImageCard.Heading>
+                  <ImageCard.Description>
                     The highlight component description must not exceed 120
                     characters and should be kept between 80 and 100 characters
                     now.
-                  </Highlight.Description>
-                </Highlight>
+                  </ImageCard.Description>
+                </ImageCard>
               ))}
             </Grid>
           </Container>
