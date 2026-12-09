@@ -1,4 +1,5 @@
 import { Container, Grid, classed } from '#src/react'
+import { repeat } from '../../stories/helpers'
 
 const GridColumn = classed('div', 'bg-[#f0f] opacity-10 h-full')
 
@@ -18,12 +19,5 @@ export function GridOverlay() {
 }
 
 function GridColumns({ count }: { count: number }) {
-  return (
-    <>
-      {Array.from({ length: count }).map((_, i) => (
-        // eslint-disable-next-line @eslint-react/no-array-index-key
-        <GridColumn key={i} />
-      ))}
-    </>
-  )
+  return <>{repeat(count, <GridColumn />)}</>
 }
