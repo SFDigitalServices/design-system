@@ -1,3 +1,15 @@
+# v4.1.1 (Wed Dec 09 2026)
+
+#### 🐛 Bug Fix
+
+- fix: ImageHeader horizontal spacing [#178](https://github.com/SFDigitalServices/design-system/pull/178) ([@shawnbot](https://github.com/shawnbot))
+
+#### Authors: 1
+
+- Shawn Allen ([@shawnbot](https://github.com/shawnbot))
+
+---
+
 # v4.1.0 (Mon Dec 07 2026)
 
 #### 🚀 Enhancement
