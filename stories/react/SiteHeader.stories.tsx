@@ -1,13 +1,12 @@
-import { Button, SiteHeader } from '#src/react'
+import { SiteHeader } from '#src/react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import type { ComponentProps, ReactNode } from 'react'
 import citySeal from '../../.storybook/assets/city-seal-white-2x.png'
-import { mappingInput } from '../helpers'
+import { ALL_MODES } from '../helpers'
 
 type SiteHeaderArgs = {
   languages?: boolean
   search?: boolean
-  links?: ReactNode
+  links?: boolean
   citySeal?: boolean
 }
 
@@ -19,9 +18,9 @@ const meta: Meta<SiteHeaderArgs> = {
   title: 'React/SiteHeader',
   args: {
     citySeal: true,
-    languages: false,
-    search: false,
-    links: null
+    languages: true,
+    search: true,
+    links: true
   },
   argTypes: {
     citySeal: {
@@ -38,31 +37,31 @@ const meta: Meta<SiteHeaderArgs> = {
     },
     links: {
       name: 'Links',
-      ...mappingInput({
-        none: null,
-        some: <>Links here</>
-      })
+      control: 'boolean'
+    }
+  },
+  parameters: {
+    chromatic: {
+      modes: {
+        mobile: ALL_MODES.mobile,
+        tablet: ALL_MODES.tablet,
+        desktop: ALL_MODES.desktop
+      }
+    },
+    design: {
+      type: 'figma',
+      url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=21525-163318&m=dev'
     }
   },
   render({ citySeal, languages, search, links }) {
     return (
-      <SiteHeader citySeal={citySeal ? CITY_SEAL : null}>
-        {languages && <LanguageMenu />}
-        {search && (
-          <SiteHeader.SearchMenu
-            inputProps={{ name: 'q' }}
-            onSubmit={function (e) {
-              e.preventDefault()
-              alert(
-                `You searched for ${JSON.stringify(
-                  new FormData(e.currentTarget).get('q')
-                )}`
-              )
-            }}
-          />
-        )}
-        {links ? <Links /> : null}
-      </SiteHeader>
+      <div className="min-h-[500px]">
+        <SiteHeader citySeal={citySeal ? CITY_SEAL : null}>
+          {languages ? <LanguageMenu /> : null}
+          {search ? <Search /> : null}
+          {links ? <Links /> : null}
+        </SiteHeader>
+      </div>
     )
   }
 }
@@ -73,63 +72,65 @@ type SiteHeaderStory = StoryObj<typeof meta>
 
 export const Default: SiteHeaderStory = {}
 
-const preventClickProps: ComponentProps<typeof SiteHeader.MenuItem> = {
-  onClick(e) {
-    e.preventDefault()
-    alert(`You clicked ${e.currentTarget.textContent?.trim()}`)
-  }
-}
-
 function LanguageMenu() {
   return (
     <SiteHeader.LanguageMenu lang="en" languageName="English">
-      <SiteHeader.MenuItem
-        href="#"
-        lang="en"
-        hrefLang="en"
-        {...preventClickProps}
-      >
+      <SiteHeader.MenuItem href="#" lang="en" hrefLang="en">
         English
       </SiteHeader.MenuItem>
-      <SiteHeader.MenuItem
-        href="#"
-        lang="es"
-        hrefLang="es"
-        {...preventClickProps}
-      >
+      <SiteHeader.MenuItem href="#" lang="es" hrefLang="es">
         Español
       </SiteHeader.MenuItem>
-      <SiteHeader.MenuItem
-        href="#"
-        lang="zh-hant"
-        hrefLang="zh-hant"
-        {...preventClickProps}
-      >
+      <SiteHeader.MenuItem href="#" lang="zh-hant" hrefLang="zh-hant">
         繁體中文
       </SiteHeader.MenuItem>
-      <SiteHeader.MenuItem
-        href="#"
-        lang="fil"
-        hrefLang="fil"
-        {...preventClickProps}
-      >
+      <SiteHeader.MenuItem href="#" lang="fil" hrefLang="fil">
         Filipino
       </SiteHeader.MenuItem>
-      <SiteHeader.MenuItem
-        href="#"
-        lang="vi-vn"
-        hrefLang="vi-vn"
-        {...preventClickProps}
-      >
+      <SiteHeader.MenuItem href="#" lang="vi-vn" hrefLang="vi-vn">
         Tiếng Việt
       </SiteHeader.MenuItem>
     </SiteHeader.LanguageMenu>
   )
 }
 
+function Search() {
+  return (
+    <SiteHeader.SearchMenu
+      inputProps={{ name: 'q' }}
+      onSubmit={function (e) {
+        e.preventDefault()
+        alert(
+          `You searched for ${JSON.stringify(
+            new FormData(e.currentTarget).get('q')
+          )}`
+        )
+      }}
+    />
+  )
+}
+
 function Links() {
   return (
     <SiteHeader.MainLinksMenu>
+      <SiteHeader.LinksMenu heading="Services">
+        <SiteHeader.MenuItem href="https://www.sf.gov/step-by-step--get-married-san-francisco">
+          Get married in San Francisco
+        </SiteHeader.MenuItem>
+        <SiteHeader.MenuItem href="https://www.sf.gov/get-birth-certificate-someone-over-3">
+          Get a birth certificate
+        </SiteHeader.MenuItem>
+        <SiteHeader.MenuDivider />
+        <SiteHeader.MenuItem href="https://www.sf.gov/topics--building">
+          Building
+        </SiteHeader.MenuItem>
+        <SiteHeader.MenuItem href="https://www.sf.gov/topics--business">
+          Business
+        </SiteHeader.MenuItem>
+        <SiteHeader.ButtonLink href="https://www.sf.gov/services">
+          See all services
+        </SiteHeader.ButtonLink>
+      </SiteHeader.LinksMenu>
       <SiteHeader.LinksMenu heading="Departments">
         <SiteHeader.MenuItem href="https://www.sf.gov/departments--assessor-recorder">
           Assessor-Recorder
@@ -137,9 +138,9 @@ function Links() {
         <SiteHeader.MenuItem href="https://www.sf.gov/departments--city-administrator">
           City Administrator
         </SiteHeader.MenuItem>
-        <Button as="a" href="https://www.sf.gov/departments">
+        <SiteHeader.ButtonLink href="https://www.sf.gov/departments">
           See all departments
-        </Button>
+        </SiteHeader.ButtonLink>
       </SiteHeader.LinksMenu>
     </SiteHeader.MainLinksMenu>
   )
