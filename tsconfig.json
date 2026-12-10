@@ -22,6 +22,7 @@
   "include": [
     ".storybook/**/*",
     "*.config.*",
+    "jest.*.ts",
     "lib/**/*",
     "scripts/*.ts*",
     "src/**/*",
