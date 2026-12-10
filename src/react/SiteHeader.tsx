@@ -86,7 +86,7 @@ const SearchInput = classed('input', {
     searchClasses,
     `
       basis-full
-      appearance-none bg-white
+      appearance-none bg-white text-black
       py-8 rounded-r-0
     `
   ),
