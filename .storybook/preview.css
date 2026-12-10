@@ -8,4 +8,12 @@
   body {
     @apply bg-white;
   }
+
+  input::placeholder {
+    @apply text-neutral600;
+  }
+
+  :focus-visible {
+    @apply rounded-4 outline-focus;
+  }
 }
