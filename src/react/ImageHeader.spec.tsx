@@ -2,6 +2,10 @@ import { render, screen } from '@testing-library/react'
 import { ImageHeader } from './ImageHeader'
 
 describe('ImageHeader', () => {
+  it('has the right displayName', () => {
+    expect(ImageHeader).toHaveDisplayName('ImageHeader')
+  })
+
   it('renders an image with the expected classes', () => {
     render(
       <ImageHeader image={<img src="foo.jpg" />}>

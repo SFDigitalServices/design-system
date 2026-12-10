@@ -1,7 +1,7 @@
 import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { TEXT_CLASSES } from '../Text'
 import { IconArrowRight } from '../icons'
-import { classed } from '../utils'
+import { classed, withDisplayName } from '../utils'
 import { LINK_COLOR_CLASSES } from './shared'
 
 // Tile links use a flex layout with 12px spacing between icons, text, and the
@@ -112,11 +112,11 @@ export const Tile = Object.assign(
     )
   },
   {
-    Link,
-    Content,
-    Heading,
-    Icon,
-    Description
+    Link: withDisplayName(Link, 'Tile.Link'),
+    Content: withDisplayName(Content, 'Tile.Content'),
+    Heading: withDisplayName(Heading, 'Tile.Heading'),
+    Icon: withDisplayName(Icon, 'Tile.Icon'),
+    Description: withDisplayName(Description, 'Tile.Description')
   }
 )
 

@@ -1,5 +1,13 @@
 import { render, screen } from '@testing-library/react'
-import { classed, classes, classify } from './utils'
+import type { ComponentProps } from 'react'
+import {
+  classed,
+  classes,
+  classify,
+  withDefaultProps,
+  withDisplayName,
+  withFixedProps
+} from './utils'
 
 const H1 = classed('h1', 'foo bar', 'baz')
 const H2 = jest.fn((props) => <h2 {...props} />)
@@ -57,5 +65,145 @@ describe('classify()', () => {
   it('returns the element unchanged if no classes are provided', () => {
     const input = <hr className="m-0" />
     expect(classify(input, [''])).toEqual(input)
+  })
+})
+
+describe('withDisplayName()', () => {
+  it('sets displayName', () => {
+    const Component = function () {
+      return <></>
+    }
+    const X = withDisplayName(Component, 'Named')
+    expect(X).toHaveDisplayName('Named')
+  })
+})
+
+describe('withDefaultProps()', () => {
+  describe('HTML elements', () => {
+    const Link = withDefaultProps('a', { href: '#' }, 'Link')
+
+    it('uses the provided displayName', () => {
+      expect(Link).toHaveDisplayName('Link')
+    })
+
+    it('uses the element name in PascalCase if none is provided', () => {
+      expect(withDefaultProps('a', { href: 'yo' })).toHaveDisplayName('A')
+    })
+
+    it('sets the default props', () => {
+      render(<Link>hello</Link>)
+      const link = screen.getByRole('link')
+      expect(link).toHaveAttribute('href', '#')
+    })
+
+    it('allows overrides', () => {
+      render(<Link href="yo">hello</Link>)
+      const link = screen.getByRole('link')
+      expect(link).toHaveAttribute('href', 'yo')
+    })
+  })
+
+  describe('Components', () => {
+    const BaseButton = withDisplayName(
+      classed('button', {
+        variants: {
+          variant: {
+            blue: 'bg-primary500',
+            red: 'bg-accent500'
+          }
+        }
+      }),
+      'Button'
+    )
+
+    const Button = withDefaultProps(BaseButton, { variant: 'blue' })
+
+    it('inherits displayName by default', () => {
+      expect(Button).toHaveDisplayName('Button')
+    })
+
+    it('uses the provided displayName', () => {
+      const BetterButton = withDefaultProps(
+        BaseButton,
+        { variant: 'red' },
+        'BetterButton'
+      )
+      expect(BetterButton).toHaveDisplayName('BetterButton')
+    })
+
+    it('uses the function name if no displayName is provided', () => {
+      const Component = withDefaultProps(
+        function Foo(props: ComponentProps<'a'>) {
+          return <a {...props} />
+        },
+        {
+          href: 'yo'
+        }
+      )
+      expect(Component).toHaveDisplayName('Foo')
+    })
+
+    it('makes required props optional', () => {
+      function RequiredHref(props: { href: string }) {
+        return <a {...props}>link</a>
+      }
+      const Link = withDefaultProps(RequiredHref, { href: '#' })
+      // FIXME: why doesn't ts flag children as invalid here?
+      render(<Link>hi</Link>)
+    })
+
+    it('applies default props', () => {
+      render(<Button>click</Button>)
+      expect(screen.getByRole('button')).toHaveClass('bg-primary500')
+    })
+  })
+})
+
+describe('withFixedProps()', () => {
+  describe('HTML elements', () => {
+    const Link = withFixedProps('a', { href: '#' }, 'Link')
+
+    it('uses the element name as displayName by default', () => {
+      expect(withFixedProps('button', { name: 'yo' })).toHaveDisplayName(
+        'Button'
+      )
+    })
+
+    it('sets the provided displayName', () => {
+      expect(Link).toHaveDisplayName('Link')
+    })
+
+    it('always sets fixed props', () => {
+      const { rerender } = render(<Link>hello</Link>)
+      expect(screen.getByRole('link')).toHaveAttribute('href', '#')
+      // @ts-expect-error not allowed
+      rerender(<Link href="x">hello</Link>)
+      expect(screen.getByRole('link')).toHaveAttribute('href', '#')
+    })
+  })
+
+  describe('Components', () => {
+    const Button = withDisplayName(
+      classed('button', {
+        variants: {
+          cool: {
+            true: 'bg-black text-white',
+            false: 'bg-white text-black'
+          }
+        }
+      }),
+      'Button'
+    )
+
+    const CoolButton = withFixedProps(Button, { cool: true })
+
+    it('inherts displayName by default', () => {
+      expect(CoolButton).toHaveDisplayName('Button')
+    })
+
+    it('uses the provided displayName', () => {
+      const UncoolButton = withFixedProps(Button, { cool: false }, 'Uncool')
+      expect(UncoolButton).toHaveDisplayName('Uncool')
+    })
   })
 })
