@@ -1,5 +1,10 @@
-import type { ComponentProps, PropsWithChildren, ReactNode } from 'react'
-import { memo } from 'react'
+import {
+  Popover,
+  PopoverButton,
+  PopoverGroup,
+  PopoverPanel
+} from '@headlessui/react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Container } from './Container'
 import {
   IconChevronDown,
@@ -8,7 +13,7 @@ import {
   IconSearch
 } from './icons'
 import type { ClassifiableElement } from './utils'
-import { classed, classify } from './utils'
+import { classed, classes, classify, withDisplayName } from './utils'
 
 const Header = classed('header', {
   base: 'bg-primary700 text-white relative'
@@ -20,25 +25,93 @@ type SiteHeaderProps = ComponentProps<typeof Header> & {
   languageMenu?: ReactNode
 }
 
-const MenuSummary = classed(
-  'summary',
-  'font-bold text-[12px] leading-20',
-  'flex items-center gap-[6px] py-12 px-16',
-  'focus:rounded-4 focus:ring-[3px] focus:ring-white'
+/**
+ * Header links need a high-contrast focus outline
+ */
+const Link = classed('a', 'focus-visible:outline-white')
+
+const MenuButton = classed(
+  PopoverButton,
+  `
+    font-bold text-[12px] leading-20
+    md:text-label-xs lg:text-
+    flex self-stretch items-center gap-[6px]
+    py-12 px-16
+    border-solid border-[3px] border-[transparent]
+    focus:outline-none
+    focus:rounded-4 focus:bg-primary800 focus:border-white
+    relative focus:z-10
+  `
 )
 
-const MenuContent = classed(
+const MenuWrapper = classed(
   'div',
-  'absolute top-full left-0 w-full p-20 flex flex-col gap-12',
-  'bg-neutral50 text-black',
-  'md:left-auto md:w-auto md:top-auto'
+  `
+    flex items-stretch
+    lg:py-0 lg:items-center
+  `
 )
 
-const MenuItem = classed('a', 'block text-primary600')
+const MenuPanel = classed(PopoverPanel, {
+  base: `
+    flex flex-col gap-12
+    p-12
+    w-full
+    lg:w-auto lg:rounded-4
+    bg-neutral50 text-black
+  `,
+  defaultProps: {
+    anchor: 'bottom'
+  }
+})
 
-const Wrapper = classed(
-  'div',
-  'flex items-stretch gap-[10px] md:gap-12 lg:gap-20 lg:py-12'
+const MenuLink = classed('a', 'block text-primary600')
+
+const searchClasses = classes(`
+  px-12
+  rounded-4
+  border-[3px] border-[transparent]
+  focus:border-solid focus:border-black
+  focus:ring-[3px] focus:ring-white focus:outline-none
+  relative focus:z-10
+`)
+
+const SearchField = classed('div', {
+  base: 'flex w-full items-stretch'
+})
+
+const SearchInput = classed('input', {
+  base: classes(
+    searchClasses,
+    `
+      basis-full
+      appearance-none bg-white
+      py-8 rounded-r-0
+    `
+  ),
+  defaultProps: {
+    type: 'text'
+  }
+})
+
+const SearchButton = classed(
+  function SearchButton(props: ComponentProps<'button'>) {
+    return (
+      <button aria-label="Search" {...props}>
+        <IconSearch className="size-20" />
+      </button>
+    )
+  },
+  {
+    base: classes(
+      searchClasses,
+      `
+      flex items-center justify-center shrink-0
+      appearance-none bg-primary100 text-primary700
+      px-12 rounded-l-0
+    `
+    )
+  }
 )
 
 export const SiteHeader = Object.assign(
@@ -51,45 +124,79 @@ export const SiteHeader = Object.assign(
     return (
       <Header {...rest}>
         <Container>
-          <Wrapper>
-            <a
-              className="hidden self-center sm:block size-[42px] md:size-[48px] lg:size-[112px] shrink-0"
-              href={href}
-            >
-              {classify(
-                citySeal || <div className="bg-white rounded-full" />,
-                'w-full aspect-square'
-              )}
-            </a>
-            <div
-              className={[
-                // 'border-dotted border-1 border-accent400',
-                'basis-full flex flex-wrap items-stretch justify-end',
-                'self-center lg:self-start'
-              ].join(' ')}
-            >
-              <a className="block self-center mr-auto" href={href}>
-                <CCSFLockup />
-              </a>
-              {children}
+          <PopoverGroup>
+            <div className="flex items-stretch gap-8 md:gap-12 lg:gap-20 lg:py-12">
+              <Link
+                className="hidden self-center shrink-0 sm:block py-8 lg:py-0"
+                href={href}
+              >
+                {classify(
+                  citySeal || (
+                    <div className="border-2 border-dotted border-white rounded-full" />
+                  ),
+                  'size-[42px] md:size-[48px] lg:size-[112px]'
+                )}
+              </Link>
+              <div
+                className={`
+                  basis-full flex flex-wrap items-stretch justify-end
+                  self-center
+                `}
+              >
+                <Link className="block self-center mr-auto" href={href}>
+                  <CCSFLockup />
+                </Link>
+                {children}
+              </div>
             </div>
-          </Wrapper>
+          </PopoverGroup>
         </Container>
       </Header>
     )
   },
   {
     displayName: 'SiteHeader',
-    LanguageMenu,
-    LinkMenu,
-    MenuItem,
-    SearchMenu
+    /**
+     * Render the language menu (always visible). The `lang` and `languageName`
+     * props are used to render the button that toggles the menu: `languageName`
+     * is displayed as the button's text. The children should be
+     * `SiteHeader.MenuItem` elements, each with a `lang` and, if used as a
+     * link, `hrefLang` props.
+     */
+    LanguageMenu: withDisplayName(LanguageMenu, 'SiteHeader.LanguageMenu'),
+    LinksMenu: withDisplayName(LinksMenu, 'SiteHeader.LinksMenu'),
+    /**
+     * Renders the top-level links menu, which collapses into a hamburger on smaller screens.
+     */
+    MainLinksMenu: withDisplayName(MainLinksMenu, 'SiteHeader.MainLinksMenu'),
+    /**
+     * Renders the `<button>` that opens and closes a menu.
+     */
+    MenuButton: withDisplayName(MenuButton, 'SiteHeader.MenuButton'),
+    /**
+     * Renders the contents of a
+     */
+    MenuPanel: withDisplayName(MenuPanel, 'SiteHeader.MenuPanel'),
+    MenuGroup: withDisplayName(PopoverGroup, 'SiteHeader.MenuGroup'),
+    /**
+     * Use these to render links inside a `SiteHeader.LinkMenu` or
+     * `SiteHeader.LanguageMenu`:
+     *
+     * ```tsx
+     * <SiteHeader.LinkMenu>
+     */
+    MenuItem: withDisplayName(MenuLink, 'SiteHeader.MenuItem'),
+    SearchMenu: withDisplayName(SearchMenu, 'SiteHeader.SearchMenu'),
+    SearchButton: withDisplayName(SearchButton, 'SiteHeader.SearchButton'),
+    SearchField: withDisplayName(SearchField, 'SiteHeader.SearchField'),
+    SearchForm: withDisplayName(SearchForm, 'SiteHeader.SearchForm'),
+    SearchInput: withDisplayName(SearchInput, 'SiteHeader.SearchInput')
   }
 )
 
-const CCSFLockup = memo(function CCSFLockup() {
+function CCSFLockup() {
   return (
-    <div className="leading-[1] whitespace-nowrap">
+    <div className="leading-[1] whitespace-nowrap lg:pl-16">
       <div className="font-sans font-medium text-[12px] md:text-[16px] lg:text-[14px] lg:leading-[24px]">
         City &amp; County of
       </div>
@@ -98,7 +205,7 @@ const CCSFLockup = memo(function CCSFLockup() {
       </div>
     </div>
   )
-})
+}
 
 type LanguageMenuProps = {
   lang: string
@@ -106,76 +213,108 @@ type LanguageMenuProps = {
   children: ReactNode
 }
 
-const MenuWrapper = classed('div', 'lg:py-0 flex items-center')
+function MenuToggleButton({
+  children,
+  ...rest
+}: ComponentProps<typeof MenuButton> & {
+  open?: boolean
+}) {
+  return (
+    <MenuButton {...rest}>
+      {({ open }) => (
+        <>
+          {children}
+          {open ? (
+            <IconChevronUp key="icon" className="size-8" />
+          ) : (
+            <IconChevronDown key="icon" className="size-8" />
+          )}
+        </>
+      )}
+    </MenuButton>
+  )
+}
 
 function LanguageMenu({ lang, languageName, children }: LanguageMenuProps) {
   return (
     <MenuWrapper>
-      <details className="group">
-        <MenuSummary lang={lang}>
-          {languageName}
-          <IconChevronDown className="size-8 group-open:hidden" />
-          <IconChevronUp className="size-8 hidden group-open:block" />
-        </MenuSummary>
-        <MenuContent>{children}</MenuContent>
-      </details>
+      <Popover className="flex items-stretch">
+        <MenuToggleButton lang={lang}>{languageName}</MenuToggleButton>
+        <MenuPanel anchor="bottom">{children}</MenuPanel>
+      </Popover>
     </MenuWrapper>
   )
 }
 
 type SearchProps = ComponentProps<'form'> & {
-  inputName?: string
+  inputProps?: ComponentProps<typeof SearchInput>
 }
 
-function SearchMenu() {
+function SearchMenu(props: SearchProps) {
   return (
     <MenuWrapper>
-      <details className="group lg:hidden">
-        <MenuSummary>
+      <Popover className="lg:hidden flex items-stretch">
+        <MenuButton className="flex items-center">
           <IconSearch aria-label="Search" className="size-[24px]" />
-        </MenuSummary>
-        <MenuContent>
-          <SearchForm />
-        </MenuContent>
-      </details>
+        </MenuButton>
+        <MenuPanel focus>
+          <SearchForm {...props} />
+        </MenuPanel>
+      </Popover>
       <div className="hidden lg:block">
-        <SearchForm />
+        <SearchForm {...props} />
       </div>
     </MenuWrapper>
   )
 }
 
-function SearchForm({ inputName, ...rest }: SearchProps) {
+/**
+ * Renders a <form> with a {@link SearchField} and
+ */
+function SearchForm({ inputProps, ...rest }: SearchProps) {
   return (
-    <form {...rest}>
-      <div className="flex w-full items-stretch">
-        <input
-          className="appearance-none bg-white rounded-4 rounded-r-0 p-8 basis-full"
-          type="search"
-          name={inputName || 'query'}
-          placeholder="Search"
-        />
-        <button className="appearance-none bg-primary100 text-primary700 rounded-4 rounded-l-0 p-8 flex items-center justify-center shrink-0">
-          <IconSearch className="size-20" />
-        </button>
-      </div>
+    <form method="get" {...rest}>
+      <SearchField>
+        <SearchInput {...inputProps} />
+        <SearchButton />
+      </SearchField>
     </form>
   )
 }
 
-function LinkMenu({ children }: PropsWithChildren) {
+type LinksMenuProps = {
+  heading?: ReactNode
+  children: ReactNode
+}
+
+function MainLinksMenu({ heading, children }: LinksMenuProps) {
   return (
-    <MenuWrapper className="lg:basis-full border-solid border-white border-opacity-30 lg:border-t-1 lg:pt-[10px] lg:mt-12 lg:col-span-full">
-      <details className="group lg:hidden">
-        <MenuSummary>
+    <MenuWrapper className="lg:basis-full border-solid border-white border-opacity-30 lg:border-t-1 lg:mt-12 lg:col-span-full">
+      <Popover className="lg:hidden">
+        <MenuButton>
           <div className="flex flex-col items-center">
             <IconHamburger className="size-[24px]" />
-            <div className="font-bold text-[10px] leading-[1.5]">Menu</div>
+            <div className="font-bold text-[10px] leading-[1.5]">
+              {heading || 'Menu'}
+            </div>
           </div>
-        </MenuSummary>
-        <MenuContent>{children}</MenuContent>
-      </details>
-      <div className="hidden lg:block">{children}</div>
+        </MenuButton>
+        <MenuPanel>
+          <PopoverGroup>{children}</PopoverGroup>
+        </MenuPanel>
+      </Popover>
+      <div className="hidden lg:block">
+        <PopoverGroup>{children}</PopoverGroup>
+      </div>
     </MenuWrapper>
+  )
+}
+
+function LinksMenu({ heading, children }: LinksMenuProps) {
+  return (
+    <Popover>
+      <MenuToggleButton>{heading}</MenuToggleButton>
+      <MenuPanel anchor="bottom start">{children}</MenuPanel>
+    </Popover>
   )
 }
