@@ -24,6 +24,7 @@
     "*.config.*",
     "jest.*.ts",
     "lib/**/*",
+    "scripts/*.ts*",
     "src/**/*",
     "stories/**/*"
   ],
