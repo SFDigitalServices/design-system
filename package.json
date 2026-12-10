@@ -98,6 +98,7 @@
     "watch": "chokidar --initial src '*.config.*' -c 'npm run build'"
   },
   "dependencies": {
+    "@headlessui/react": "^2.2.10",
     "@tw-classed/react": "^1.7.0",
     "tailwind-merge": "^1.13.0"
   },
