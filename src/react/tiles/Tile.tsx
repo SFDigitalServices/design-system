@@ -1,7 +1,7 @@
 import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { TEXT_CLASSES } from '../Text'
 import { IconArrowRight } from '../icons'
-import { classed, withDisplayName } from '../utils'
+import { classed, withSubcomponents } from '../utils'
 import { LINK_COLOR_CLASSES } from './shared'
 
 // Tile links use a flex layout with 12px spacing between icons, text, and the
@@ -86,7 +86,7 @@ function Icon({ icon: SVGIcon }: Pick<TileProps, 'icon'>) {
  * This is the "base" tile component used to render all tile types except quick
  * links. Tiles are links, so they require an href and a heading.
  */
-export const Tile = Object.assign(
+export const Tile = withSubcomponents(
   function Tile({
     heading,
     description,
@@ -112,12 +112,13 @@ export const Tile = Object.assign(
     )
   },
   {
-    Link: withDisplayName(Link, 'Tile.Link'),
-    Content: withDisplayName(Content, 'Tile.Content'),
-    Heading: withDisplayName(Heading, 'Tile.Heading'),
-    Icon: withDisplayName(Icon, 'Tile.Icon'),
-    Description: withDisplayName(Description, 'Tile.Description')
-  }
+    Link,
+    Content,
+    Heading,
+    Icon,
+    Description
+  },
+  'Tile'
 )
 
 /**
