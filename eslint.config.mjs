@@ -44,15 +44,13 @@ export default defineConfig(
         { prefer: 'type-imports', fixStyle: 'separate-type-imports' }
       ],
       // Prefers `import type { A }` over `import { type A }`.
-      'import-x/consistent-type-specifier-style': ['error', 'prefer-top-level'],
-      '@typescript-eslint/no-unused-vars': 'warn'
+      'import-x/consistent-type-specifier-style': ['error', 'prefer-top-level']
     }
   },
   {
     files: ['**/*.{jsx,tsx}'],
     // The TypeScript parser also understands implicit JSX factory usage in JS.
-    extends: [tseslint.configs.recommended, react.configs.recommended],
-    '@typescript-eslint/no-unused-vars': 'warn'
+    extends: [tseslint.configs.recommended, react.configs.recommended]
   },
   {
     files: ['**/*.{spec,test}.{js,jsx,ts,tsx}', 'jest.setup.ts'],
