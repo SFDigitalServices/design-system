@@ -21,8 +21,6 @@ addons.setConfig({
     textColor: 'black'
   }),
   toolbar: {
-    // there's no need for the remount ("Reload") button at this point
-    remount: { hidden: true },
     // disable the light/dark background toggle
     'storybook/background': { hidden: true },
     // disable the background square grid (our layout grid is more useful)
