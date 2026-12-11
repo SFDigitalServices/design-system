@@ -5,6 +5,8 @@ import { ALL_MODES } from '../helpers'
 
 type SiteHeaderArgs = {
   languages?: boolean
+  selectedLanguage?: string
+  otherLanguage?: string
   search?: boolean
   links?: boolean
   citySeal?: boolean
@@ -19,6 +21,8 @@ const meta: Meta<SiteHeaderArgs> = {
   args: {
     citySeal: true,
     languages: true,
+    selectedLanguage: 'English',
+    otherLanguage: 'Русский',
     search: true,
     links: true
   },
@@ -28,8 +32,31 @@ const meta: Meta<SiteHeaderArgs> = {
       description: 'Turn this off to see the circle placeholder'
     },
     languages: {
-      name: 'Language menu',
+      name: 'Language',
       control: 'boolean'
+    },
+    selectedLanguage: {
+      name: 'Language (selected)',
+      control: 'select',
+      options: [
+        'English',
+        'Español',
+        '繁體中文',
+        'Filipino',
+        'Tiếng Việt',
+        'other'
+      ],
+      if: {
+        arg: 'languages'
+      }
+    },
+    otherLanguage: {
+      name: 'Language (specify)',
+      type: 'string',
+      if: {
+        arg: 'selectedLanguage',
+        eq: 'other'
+      }
     },
     search: {
       name: 'Search',
@@ -48,16 +75,32 @@ const meta: Meta<SiteHeaderArgs> = {
         desktop: ALL_MODES.desktop
       }
     },
+    controls: {
+      sort: 'alpha'
+    },
     design: {
       type: 'figma',
       url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=21525-163318&m=dev'
     }
   },
-  render({ citySeal, languages, search, links }) {
+  render({
+    citySeal,
+    languages,
+    selectedLanguage,
+    otherLanguage,
+    search,
+    links
+  }) {
     return (
       <div className="min-h-[500px]">
-        <SiteHeader citySeal={citySeal ? CITY_SEAL : null}>
-          {languages ? <LanguageMenu /> : null}
+        <SiteHeader href="#" citySeal={citySeal ? CITY_SEAL : null}>
+          {languages ? (
+            <LanguageMenu
+              selected={
+                selectedLanguage === 'other' ? otherLanguage : selectedLanguage
+              }
+            />
+          ) : null}
           {search ? <Search /> : null}
           {links ? <Links /> : null}
         </SiteHeader>
@@ -72,24 +115,24 @@ type SiteHeaderStory = StoryObj<typeof meta>
 
 export const Default: SiteHeaderStory = {}
 
-function LanguageMenu() {
+function LanguageMenu({ selected }: { selected?: string }) {
   return (
-    <SiteHeader.LanguageMenu lang="en" languageName="English">
-      <SiteHeader.MenuItem href="#" lang="en" hrefLang="en">
+    <SiteHeader.LanguageMenu lang="en" languageName={selected || 'English'}>
+      <SiteHeader.MenuLink href="#" lang="en" hrefLang="en">
         English
-      </SiteHeader.MenuItem>
-      <SiteHeader.MenuItem href="#" lang="es" hrefLang="es">
+      </SiteHeader.MenuLink>
+      <SiteHeader.MenuLink href="#" lang="es" hrefLang="es">
         Español
-      </SiteHeader.MenuItem>
-      <SiteHeader.MenuItem href="#" lang="zh-hant" hrefLang="zh-hant">
+      </SiteHeader.MenuLink>
+      <SiteHeader.MenuLink href="#" lang="zh-hant" hrefLang="zh-hant">
         繁體中文
-      </SiteHeader.MenuItem>
-      <SiteHeader.MenuItem href="#" lang="fil" hrefLang="fil">
+      </SiteHeader.MenuLink>
+      <SiteHeader.MenuLink href="#" lang="fil" hrefLang="fil">
         Filipino
-      </SiteHeader.MenuItem>
-      <SiteHeader.MenuItem href="#" lang="vi-vn" hrefLang="vi-vn">
+      </SiteHeader.MenuLink>
+      <SiteHeader.MenuLink href="#" lang="vi-vn" hrefLang="vi-vn">
         Tiếng Việt
-      </SiteHeader.MenuItem>
+      </SiteHeader.MenuLink>
     </SiteHeader.LanguageMenu>
   )
 }
@@ -97,7 +140,7 @@ function LanguageMenu() {
 function Search() {
   return (
     <SiteHeader.SearchMenu
-      inputProps={{ name: 'q' }}
+      input={<input type="text" name="q" />}
       onSubmit={function (e) {
         e.preventDefault()
         alert(
@@ -114,31 +157,71 @@ function Links() {
   return (
     <SiteHeader.MainLinksMenu>
       <SiteHeader.LinksMenu heading="Services">
-        <SiteHeader.MenuItem href="https://www.sf.gov/step-by-step--get-married-san-francisco">
-          Get married in San Francisco
-        </SiteHeader.MenuItem>
-        <SiteHeader.MenuItem href="https://www.sf.gov/get-birth-certificate-someone-over-3">
-          Get a birth certificate
-        </SiteHeader.MenuItem>
+        {[
+          'Get married in San Francisco',
+          'Get a birth certificate',
+          'Find affordable housing',
+          'Get a permit',
+          'Report a problem'
+        ].map((link) => (
+          <SiteHeader.MenuLink href="#" key={link}>
+            {link}
+          </SiteHeader.MenuLink>
+        ))}
         <SiteHeader.MenuDivider />
-        <SiteHeader.MenuItem href="https://www.sf.gov/topics--building">
-          Building
-        </SiteHeader.MenuItem>
-        <SiteHeader.MenuItem href="https://www.sf.gov/topics--business">
-          Business
-        </SiteHeader.MenuItem>
-        <SiteHeader.ButtonLink href="https://www.sf.gov/services">
-          See all services
+        {[
+          'Building',
+          'Businesses',
+          'Health',
+          'Homelessness',
+          'Housing',
+          'Personal records',
+          'Parking',
+          'Volunteering'
+        ].map((link) => (
+          <SiteHeader.MenuLink href="#" key={link}>
+            {link}
+          </SiteHeader.MenuLink>
+        ))}
+        <SiteHeader.ButtonLink href="#">See all services</SiteHeader.ButtonLink>
+      </SiteHeader.LinksMenu>
+      <SiteHeader.MainLink href="#">Jobs</SiteHeader.MainLink>
+      <SiteHeader.LinksMenu heading="Departments">
+        {[
+          'Assesor-Recorder',
+          'City Administrator',
+          'Department of Building Inspections',
+          'Department of Elections',
+          'Department of Public Health',
+          'Rent Board',
+          'SFGovTV'
+        ].map((link) => (
+          <SiteHeader.MenuLink href="#" key={link}>
+            {link}
+          </SiteHeader.MenuLink>
+        ))}
+        <SiteHeader.ButtonLink href="#">
+          See all departments
         </SiteHeader.ButtonLink>
       </SiteHeader.LinksMenu>
-      <SiteHeader.LinksMenu heading="Departments">
-        <SiteHeader.MenuItem href="https://www.sf.gov/departments--assessor-recorder">
-          Assessor-Recorder
-        </SiteHeader.MenuItem>
-        <SiteHeader.MenuItem href="https://www.sf.gov/departments--city-administrator">
-          City Administrator
-        </SiteHeader.MenuItem>
-        <SiteHeader.ButtonLink href="https://www.sf.gov/departments">
+      <SiteHeader.LinksMenu heading="Contact">
+        <SiteHeader.MenuLink href="#">Report a problem</SiteHeader.MenuLink>
+        <div>
+          <SiteHeader.MenuLink href="#" className="inline">
+            Contact City departments
+          </SiteHeader.MenuLink>{' '}
+          for help with services
+        </div>
+        <SiteHeader.MenuLink href="#">
+          Contact 311 Customer Service Center
+        </SiteHeader.MenuLink>
+        <SiteHeader.MenuHeading>Visit us</SiteHeader.MenuHeading>
+        {['City Hall', 'Permit Center', 'Find contacts'].map((link) => (
+          <SiteHeader.MenuLink href="#" key={link}>
+            {link}
+          </SiteHeader.MenuLink>
+        ))}
+        <SiteHeader.ButtonLink href="#">
           See all departments
         </SiteHeader.ButtonLink>
       </SiteHeader.LinksMenu>

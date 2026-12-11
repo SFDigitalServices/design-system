@@ -5,23 +5,30 @@ import {
   PopoverGroup,
   PopoverPanel
 } from '@headlessui/react'
-import type { ComponentProps, ReactNode } from 'react'
+import type {
+  ComponentProps,
+  ComponentType,
+  ReactElement,
+  ReactNode
+} from 'react'
 import { BUTTON_VARIANTS } from './Button'
 import { Container } from './Container'
-import { HeadingLg } from './Text'
+import { TEXT_CLASSES } from './Text'
 import {
   IconChevronDown,
   IconChevronUp,
   IconHamburger,
   IconLanguages,
+  IconMinus,
   IconPlus,
-  IconSearch
+  IconSearch,
+  IconX
 } from './icons'
 import type { ClassifiableElement } from './utils'
 import { classed, classes, classify, withDisplayName } from './utils'
 
 const Header = classed('header', {
-  base: 'bg-primary700 text-white relative'
+  base: 'bg-primary700 text-white relative link:cursor-pointer'
 })
 
 type SiteHeaderProps = ComponentProps<typeof Header> & {
@@ -37,16 +44,33 @@ const Link = classed('a', 'focus-visible:outline-white')
 
 const menuButtonClasses = classes(
   `
-  !font-bold text-[12px] leading-20 md:text-label-xs
-  flex self-stretch items-center gap-[6px] lg:gap-4
-  py-12 px-12
-  border-solid border-[3px] border-[transparent]
-  focus:outline-none
-  focus:rounded-4 focus:bg-primary800 focus:border-white
-  relative focus:z-10
-  data-[open]:bg-white data-[open]:text-primary700 data-[open]:rounded-4 data-[open]:border-[transparent]
-`.trim()
+    !font-bold
+    text-[12px]
+    leading-20
+    md:text-label-xs
+    flex
+    self-stretch
+    items-center
+    gap-[6px]
+    lg:gap-4
+    py-12
+    px-4 xs:px-8 sm:px-12
+    border-solid
+    border-[3px]
+    border-[transparent]
+    focus:outline-none
+    focus:rounded-4
+    focus:bg-primary800
+    focus:border-white
+    relative focus:z-10
+    data-[open]:bg-white
+    data-[open]:text-primary700
+    data-[open]:rounded-4
+    data-[open]:border-[transparent]
+  `.trim()
 )
+
+const MobileLinkHeading = classed('span', TEXT_CLASSES.headingLg, 'mb-0 block')
 
 const MenuButton = classed(PopoverButton, menuButtonClasses)
 
@@ -54,28 +78,40 @@ const MenuWrapper = classed('div', 'flex items-stretch lg:py-0 lg:items-center')
 
 const MenuPanel = classed(PopoverPanel, {
   base: `
-    flex flex-col
-    w-full
-    lg:w-auto lg:rounded-4
-    bg-neutral50 text-black
+  bg-neutral50 text-black
+    p-20
+    w-full lg:w-auto lg:rounded-4
+    flex flex-col gap-8
+    lg:mt-4
+    shadow-md
   `,
   defaultProps: {
     anchor: 'bottom'
   }
 })
 
-const MenuLink = classed('a', 'block text-primary600')
+const MenuLink = classed('a', 'block text-primary600 underline')
 
-const MenuDivider = classed('div', 'h-[1px] bg-neutral200')
+const MenuDivider = classed('div', 'h-[1px] bg-neutral200 my-12')
+
+const MenuHeading = classed(
+  'div',
+  'text-heading-sm mb-0 [&:not(:first-of-type)]:mt-12'
+)
 
 const ButtonLink = classed(
   'a',
   BUTTON_VARIANTS.base,
   BUTTON_VARIANTS.variants.variant.primary,
-  'px-16 py-12'
+  'px-16 py-12 mt-12'
 )
 
-const searchClasses = classes(
+const SearchField = classed('div', {
+  base: 'flex w-full items-stretch'
+})
+
+// classes applied to both the search input and button
+const commonSearchClasses = classes(
   `
     px-12
     rounded-4 focus:rounded-4
@@ -86,19 +122,17 @@ const searchClasses = classes(
   `.trim()
 )
 
-const SearchField = classed('div', {
-  base: 'flex w-full items-stretch'
-})
-
-const SearchInput = classed('input', {
-  base: classes(
-    searchClasses,
-    `
+const searchInputClasses = classes(
+  commonSearchClasses,
+  `
       basis-full
       appearance-none bg-white text-black
       py-8 rounded-r-0
     `.trim()
-  ),
+)
+
+const SearchInput = classed('input', {
+  base: searchInputClasses,
   defaultProps: {
     type: 'text'
   }
@@ -114,7 +148,7 @@ const SearchButton = classed(
   },
   {
     base: classes(
-      searchClasses,
+      commonSearchClasses,
       `
         flex items-center justify-center shrink-0
         appearance-none bg-primary100 text-primary700
@@ -133,7 +167,7 @@ export const SiteHeader = Object.assign(
   }: SiteHeaderProps) {
     return (
       <Header {...rest}>
-        <Container>
+        <Container className="mx-12">
           <PopoverGroup>
             <div className="flex items-stretch gap-8 md:gap-12 lg:gap-20 lg:py-12">
               <Link
@@ -149,8 +183,8 @@ export const SiteHeader = Object.assign(
               </Link>
               <div
                 className={`
-                  basis-full flex flex-wrap items-stretch justify-end
-                  lg:gap-12
+                  basis-full flex flex-nowrap items-stretch justify-end
+                  lg:flex-wrap lg:gap-12
                   self-center
                 `}
               >
@@ -167,6 +201,9 @@ export const SiteHeader = Object.assign(
   },
   {
     displayName: 'SiteHeader',
+    /**
+     * Render a menu link as a button, typically at the bottom of a `LinksMenu`.
+     */
     ButtonLink: withDisplayName(ButtonLink, 'SiteHeader.ButtonLink'),
     /**
      * Render the language menu (always visible). The `lang` and `languageName`
@@ -177,32 +214,37 @@ export const SiteHeader = Object.assign(
      */
     LanguageMenu: withDisplayName(LanguageMenu, 'SiteHeader.LanguageMenu'),
     /**
-     * Render a menu of links within a `SiteHeader.MainLinksMenu`. These are
-     * rendered as `<details>` on small viewports and popovers
+     * Render a menu of links within a `MainLinksMenu`. These are
+     * rendered as `<details>` on small viewports and popovers on large.
+     * LinksMenu elements can contain `MenuLink` and `ButtonLink` children.
      */
     LinksMenu: withDisplayName(LinksMenu, 'SiteHeader.LinksMenu'),
     /**
-     * Renders the top-level links menu, which collapses into a hamburger on smaller screens.
+     * Renders the top-level links menu, which collapses into a hamburger on
+     * smaller screens.
      */
     MainLinksMenu: withDisplayName(MainLinksMenu, 'SiteHeader.MainLinksMenu'),
+    MainLink: withDisplayName(MainLink, 'SiteHeader.MainLink'),
     /**
      * Renders the `<button>` that opens and closes a menu.
      */
     MenuButton: withDisplayName(MenuButton, 'SiteHeader.MenuButton'),
     MenuDivider: withDisplayName(MenuDivider, 'SiteHeader.MenuDivider'),
-    /**
-     * Renders the contents of a
-     */
-    MenuPanel: withDisplayName(MenuPanel, 'SiteHeader.MenuPanel'),
-    MenuGroup: withDisplayName(PopoverGroup, 'SiteHeader.MenuGroup'),
+    MenuHeading: withDisplayName(MenuHeading, 'SiteHeader.MenuHeading'),
+    // MenuGroup: withDisplayName(PopoverGroup, 'SiteHeader.MenuGroup'),
     /**
      * Use these to render links inside a `SiteHeader.LinkMenu` or
      * `SiteHeader.LanguageMenu`:
      *
      * ```tsx
-     * <SiteHeader.LinkMenu>
+     * <SiteHeader.LinksMenu>
+     *  <SiteHeader.MenuLink href="#">Item 1</SiteHeader.MenuLink>
+     *  <SiteHeader.MenuLink href="#">Item 2</SiteHeader.MenuLink>
+     *  <SiteHeader.MenuLink href="#">Item 3</SiteHeader.MenuLink>
+     * </SiteHeader.LinksMenu>
+     * ```
      */
-    MenuItem: withDisplayName(MenuLink, 'SiteHeader.MenuItem'),
+    MenuLink: withDisplayName(MenuLink, 'SiteHeader.MenuLink'),
     SearchMenu: withDisplayName(SearchMenu, 'SiteHeader.SearchMenu'),
     SearchButton: withDisplayName(SearchButton, 'SiteHeader.SearchButton'),
     SearchField: withDisplayName(SearchField, 'SiteHeader.SearchField'),
@@ -214,10 +256,10 @@ export const SiteHeader = Object.assign(
 function CCSFLockup() {
   return (
     <div className="leading-[1] whitespace-nowrap lg:pl-12">
-      <div className="font-sans font-medium text-[12px] md:text-[16px] lg:text-[14px] lg:leading-[24px]">
+      <div className="font-sans text-[10px] sm:text-[12px] md:text-[16px] lg:text-[14px] lg:leading-[24px]">
         City &amp; County of
       </div>
-      <div className="font-slab font-bold text-[18px] md:text-[24px] lg:text-[32px] lg:leading-[34px]">
+      <div className="font-slab font-bold text-[16px] sm:text-[18px] md:text-[24px] lg:text-[32px] lg:leading-[34px]">
         San Francisco
       </div>
     </div>
@@ -250,11 +292,15 @@ function MenuToggleButton({
   )
 }
 
-function ToggleIcon({
-  open,
-  ...rest
-}: ComponentProps<'svg'> & { open?: boolean }) {
-  const Icon = open ? IconChevronUp : IconChevronDown
+type SVGProps = ComponentProps<'svg'>
+type ToggleIconProps = SVGProps & {
+  open?: boolean
+  iconOpen?: ComponentType<SVGProps>
+  iconClosed?: ComponentType<SVGProps>
+}
+
+function ToggleIcon({ open, iconOpen, iconClosed, ...rest }: ToggleIconProps) {
+  const Icon = open ? iconOpen || IconChevronUp : iconClosed || IconChevronDown
   return <Icon {...rest} />
 }
 
@@ -266,23 +312,31 @@ function LanguageMenu({ lang, languageName, children }: LanguageMenuProps) {
           <IconLanguages className="hidden md:block size-20" />
           {languageName}
         </MenuToggleButton>
-        <SiteHeader.MenuPanel anchor="bottom">{children}</SiteHeader.MenuPanel>
+        <MenuPanel anchor="bottom">{children}</MenuPanel>
       </Popover>
     </MenuWrapper>
   )
 }
 
 type SearchProps = ComponentProps<'form'> & {
-  inputProps?: ComponentProps<typeof SearchInput>
+  input?: ReactElement<ComponentProps<'input'>>
 }
 
 function SearchMenu(props: SearchProps) {
   return (
     <MenuWrapper>
       <Popover className="lg:hidden flex items-stretch">
-        <MenuButton className="flex items-center">
-          <IconSearch aria-label="Search" className="size-[24px]" />
-        </MenuButton>
+        <SiteHeader.MenuButton className="flex items-center">
+          {({ open }) => (
+            <ToggleIcon
+              aria-label="Search"
+              className="size-[24px]"
+              open={open}
+              iconClosed={IconSearch}
+              iconOpen={IconX}
+            />
+          )}
+        </SiteHeader.MenuButton>
         <MenuPanel focus>
           <SearchForm {...props} />
         </MenuPanel>
@@ -294,15 +348,16 @@ function SearchMenu(props: SearchProps) {
   )
 }
 
-/**
- * Renders an HTML `<form>` with a `<
- */
-function SearchForm({ inputProps, ...rest }: SearchProps) {
+function SearchForm({ input, ...rest }: SearchProps) {
   return (
     <form method="get" {...rest}>
       <SiteHeader.SearchField>
-        <SiteHeader.SearchInput {...inputProps} />
-        <SiteHeader.SearchButton />
+        {input ? (
+          classify(input, searchInputClasses)
+        ) : (
+          <SiteHeader.SearchInput />
+        )}
+        <SiteHeader.SearchButton type="submit" />
       </SiteHeader.SearchField>
     </form>
   )
@@ -315,19 +370,29 @@ type LinksMenuProps = {
 
 function MainLinksMenu({ heading, children }: LinksMenuProps) {
   return (
-    <MenuWrapper className="lg:basis-full border-solid border-white border-opacity-30 lg:border-t-1 lg:mt-12 lg:col-span-full">
+    <MenuWrapper className="lg:basis-full border-solid border-white border-opacity-30 lg:border-t-1 lg:mt-12 lg:pt-8 lg:col-span-full">
       <Popover className="lg:hidden">
         <SiteHeader.MenuButton>
-          <div className="flex flex-col items-center">
-            <IconHamburger className="size-[24px]" />
-            <div className="font-bold text-[10px] leading-[1.5]">
-              {heading || 'Menu'}
+          {({ open }) => (
+            <div className="flex flex-col items-center min-w-28">
+              <ToggleIcon
+                open={open}
+                iconClosed={IconHamburger}
+                iconOpen={IconX}
+                className={classes('size-[24px]', open && 'h-[39px]')}
+              />
+              <div
+                className="font-bold text-[10px] leading-[1.5]"
+                hidden={open}
+              >
+                {heading || 'Menu'}
+              </div>
             </div>
-          </div>
+          )}
         </SiteHeader.MenuButton>
-        <SiteHeader.MenuPanel>
+        <MenuPanel className="p-0 gap-0">
           <PopoverGroup>{children}</PopoverGroup>
-        </SiteHeader.MenuPanel>
+        </MenuPanel>
       </Popover>
       <PopoverGroup>
         <div className="hidden lg:flex gap-12">{children}</div>
@@ -351,23 +416,52 @@ function LinksMenu({
     <>
       <div className="lg:hidden">
         <details
-          className="appearance-none"
+          className="appearance-none group"
           // @ts-expect-error name is not typed in react 18
           name={name}
         >
-          <summary className="flex w-full justify-between items-center px-20 py-16">
-            <HeadingLg className="mb-0 mr-auto">{heading}</HeadingLg>
-            <IconPlus className="text-black size-[24px] shrink-0" />
+          <summary className="cursor-pointer flex w-full justify-between items-center px-20 py-16 border-solid border-b-1 border-neutral200 group-open:border-b-0">
+            <MobileLinkHeading as="div" className="mr-auto">
+              {heading}
+            </MobileLinkHeading>
+            <IconPlus className="text-black size-[24px] shrink-0 group-open:hidden" />
+            <IconMinus className="text-black size-[24px] shrink-0 hidden group-open:block" />
           </summary>
-          <div className="flex flex-col gap-12 px-20 pb-16">{children}</div>
+          <div className="flex flex-col gap-12 px-20 pb-16 border-solid border-neutral200 group-open:border-b-1">
+            {children}
+          </div>
         </details>
       </div>
       <div className="hidden lg:block">
         <Popover>
           <MenuToggleButton className="px-12 py-8">{heading}</MenuToggleButton>
-          <SiteHeader.MenuPanel>{children}</SiteHeader.MenuPanel>
+          <MenuPanel>{children}</MenuPanel>
         </Popover>
       </div>
+    </>
+  )
+}
+
+function MainLink(props: ComponentProps<'a'>) {
+  return (
+    <>
+      <MobileLinkHeading
+        as="a"
+        {...props}
+        className={classes(
+          props.className,
+          'lg:hidden',
+          'px-20 py-16 border-solid border-b-1 border-neutral200'
+        )}
+      />
+      <a
+        {...props}
+        className={classes(
+          props.className,
+          menuButtonClasses,
+          'hidden lg:block px-12 py-8'
+        )}
+      />
     </>
   )
 }
