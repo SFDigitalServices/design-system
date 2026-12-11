@@ -6,7 +6,7 @@
 
 @layer base {
   body {
-    @apply bg-white;
+    @apply bg-white relative h-full;
   }
 
   input::placeholder {
