@@ -190,7 +190,5 @@ export function withSubcomponents<
         withDisplayName(Sub, `${displayName}.${key}`)
       ])
     )
-  }) as WithDisplayName<T> & {
-    [key in keyof Sub]: WithDisplayName<Sub[key]>
-  }
+  }) as WithDisplayName<T> & Sub
 }
