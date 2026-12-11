@@ -1,16 +1,14 @@
 'use client'
 // istanbul ignore file
 import {
-  Popover,
-  PopoverButton,
-  PopoverGroup,
-  PopoverPanel
-} from '@headlessui/react'
-import {
+  createContext,
+  useContext,
+  useEffect,
   useId,
+  useRef,
+  useState,
   type ComponentProps,
   type ComponentType,
-  type ReactElement,
   type ReactNode
 } from 'react'
 import { BUTTON_VARIANTS } from './Button'
@@ -66,30 +64,45 @@ const menuButtonClasses = classes(
     focus:bg-primary800
     focus:border-white
     relative focus:z-10
-    data-[open]:bg-white
-    data-[open]:text-primary700
-    data-[open]:rounded-4
-    data-[open]:border-[transparent]
+    group-open/menu:bg-white
+    group-open/menu:text-primary700
+    group-open/menu:rounded-4
+    group-open/menu:border-[transparent]
   `.trim()
 )
 
 const MobileLinkHeading = classed('span', TEXT_CLASSES.headingLg, '!mb-0 block')
 
-const MenuButton = classed(PopoverButton, menuButtonClasses)
+const MenuSummary = classed(
+  'summary',
+  menuButtonClasses,
+  'h-full cursor-pointer list-none [&::-webkit-details-marker]:hidden'
+)
 
 const MenuWrapper = classed('div', 'flex items-stretch lg:py-0 lg:items-center')
 
-const MenuPanel = classed(PopoverPanel, {
+/**
+ * On small viewports the panel spans the full width of the (relative) header;
+ * on large ones it's anchored to the menu's own `<details>` element.
+ */
+const MenuPanel = classed('div', {
   base: `
-  bg-neutral50 text-black
+    absolute inset-x-0 top-full z-50
+    bg-neutral50 text-black
     p-20
-    w-full lg:w-auto lg:rounded-4
+    lg:w-max lg:rounded-4
     flex flex-col gap-8
     lg:mt-4
     shadow-md
   `,
-  defaultProps: {
-    anchor: 'bottom'
+  variants: {
+    align: {
+      start: 'lg:left-0 lg:right-auto',
+      end: 'lg:left-auto lg:right-0'
+    }
+  },
+  defaultVariants: {
+    align: 'start'
   }
 })
 
@@ -175,33 +188,31 @@ export const SiteHeader = Object.assign(
     return (
       <Header {...rest}>
         <Container className="mx-12">
-          <PopoverGroup>
-            <div className="flex items-stretch gap-8 md:gap-12 lg:gap-20 lg:py-12">
-              <Link
-                className="hidden sm:block self-center shrink-0 py-8 lg:py-0"
-                href={href}
-              >
-                {classify(
-                  citySeal || (
-                    <div className="border-2 border-dotted border-white rounded-full" />
-                  ),
-                  'size-[42px] md:size-[48px] lg:size-[112px]'
-                )}
+          <div className="flex items-stretch gap-8 md:gap-12 lg:gap-20 lg:py-12">
+            <Link
+              className="hidden sm:block self-center shrink-0 py-8 lg:py-0"
+              href={href}
+            >
+              {classify(
+                citySeal || (
+                  <div className="border-2 border-dotted border-white rounded-full" />
+                ),
+                'size-[42px] md:size-[48px] lg:size-[112px]'
+              )}
+            </Link>
+            <div
+              className={`
+                basis-full flex flex-nowrap items-stretch justify-end
+                lg:flex-wrap lg:gap-12
+                self-center
+              `}
+            >
+              <Link className="block self-center mr-auto" href={href}>
+                <CCSFLockup />
               </Link>
-              <div
-                className={`
-                  basis-full flex flex-nowrap items-stretch justify-end
-                  lg:flex-wrap lg:gap-12
-                  self-center
-                `}
-              >
-                <Link className="block self-center mr-auto" href={href}>
-                  <CCSFLockup />
-                </Link>
-                {children}
-              </div>
+              {children}
             </div>
-          </PopoverGroup>
+          </div>
         </Container>
       </Header>
     )
@@ -233,12 +244,18 @@ export const SiteHeader = Object.assign(
     MainLinksMenu: withDisplayName(MainLinksMenu, 'SiteHeader.MainLinksMenu'),
     MainLink: withDisplayName(MainLink, 'SiteHeader.MainLink'),
     /**
-     * Renders the `<button>` that opens and closes a menu.
+     * A disclosure menu rendered as a `<details>` element. It closes when you
+     * click or focus outside of it, or press Escape. Compose it with
+     * `SiteHeader.MenuButton` (the `<summary>`) and `SiteHeader.MenuPanel`.
+     */
+    Menu: withDisplayName(Menu, 'SiteHeader.Menu'),
+    /**
+     * Renders the `<summary>` that opens and closes a `SiteHeader.Menu`.
+     * `children` may be a function that receives `{ open }`.
      */
     MenuButton: withDisplayName(MenuButton, 'SiteHeader.MenuButton'),
     MenuDivider: withDisplayName(MenuDivider, 'SiteHeader.MenuDivider'),
     MenuHeading: withDisplayName(MenuHeading, 'SiteHeader.MenuHeading'),
-    // MenuGroup: withDisplayName(PopoverGroup, 'SiteHeader.MenuGroup'),
     /**
      * Use these to render links inside a `SiteHeader.LinkMenu` or
      * `SiteHeader.LanguageMenu`:
@@ -252,6 +269,12 @@ export const SiteHeader = Object.assign(
      * ```
      */
     MenuLink: withDisplayName(MenuLink, 'SiteHeader.MenuLink'),
+    /**
+     * The panel that holds a `SiteHeader.Menu`'s content. On large viewports
+     * it's positioned below the menu, aligned to its `start` (default) or
+     * `end`.
+     */
+    MenuPanel: withDisplayName(MenuPanel, 'SiteHeader.MenuPanel'),
     SearchMenu: withDisplayName(SearchMenu, 'SiteHeader.SearchMenu'),
     SearchButton: withDisplayName(SearchButton, 'SiteHeader.SearchButton'),
     SearchField: withDisplayName(SearchField, 'SiteHeader.SearchField'),
@@ -275,22 +298,111 @@ function CCSFLockup() {
 
 type LanguageMenuProps = {
   lang: string
+  'aria-label': string
   languageName: string
   children: ReactNode
 }
 
-function MenuToggleButton({
-  children,
-  ...rest
-}: ComponentProps<typeof MenuButton> & {
-  open?: boolean
-}) {
+type MenuState = { open: boolean }
+
+const MenuContext = createContext<MenuState>({ open: false })
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+type MenuProps = Omit<ComponentProps<'details'>, 'open'> & {
+  /**
+   * Move focus to the first focusable element in the panel when the menu opens
+   */
+  focus?: boolean
+}
+
+/**
+ * A `<details>` element that closes when you click or move focus outside of it,
+ * or press Escape (which also returns focus to its `<summary>`). Because
+ * opening one menu moves focus or clicks outside of the others, only one of
+ * them is open at a time, so there's no need to set `name`.
+ */
+function Menu({ className, focus, onToggle, children, ...rest }: MenuProps) {
+  const ref = useRef<HTMLDetailsElement>(null)
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    const details = ref.current
+    if (!open || !details) {
+      return
+    }
+
+    const close = () => {
+      details.open = false
+    }
+    const closeIfOutside = (event: Event) => {
+      if (!details.contains(event.target as Node)) {
+        close()
+      }
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (details.contains(document.activeElement)) {
+          details.querySelector<HTMLElement>(':scope > summary')?.focus()
+        }
+        close()
+      }
+    }
+
+    if (focus) {
+      details.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus()
+    }
+
+    // Capturing lets us see clicks that other handlers stop from bubbling.
+    // Keyboard activation of another menu's <summary> fires `click` too.
+    document.addEventListener('click', closeIfOutside, true)
+    document.addEventListener('focusin', closeIfOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('click', closeIfOutside, true)
+      document.removeEventListener('focusin', closeIfOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open, focus])
+
+  return (
+    <MenuContext.Provider value={{ open }}>
+      <details
+        {...rest}
+        ref={ref}
+        className={classes('group/menu lg:relative', className)}
+        onToggle={(event) => {
+          setOpen(event.currentTarget.open)
+          onToggle?.(event)
+        }}
+      >
+        {children}
+      </details>
+    </MenuContext.Provider>
+  )
+}
+
+type MenuButtonProps = Omit<ComponentProps<typeof MenuSummary>, 'children'> & {
+  children?: ReactNode | ((state: MenuState) => ReactNode)
+}
+
+function MenuButton({ children, ...rest }: MenuButtonProps) {
+  const state = useContext(MenuContext)
+  return (
+    <MenuSummary {...rest}>
+      {typeof children === 'function' ? children(state) : children}
+    </MenuSummary>
+  )
+}
+
+function MenuToggleButton({ children, ...rest }: MenuButtonProps) {
   return (
     <SiteHeader.MenuButton {...rest}>
       {({ open }) => {
         return (
           <>
-            {children}
+            {typeof children === 'function' ? children({ open }) : children}
             <ToggleIcon open={open} className="size-8 md:size-20" />
           </>
         )
@@ -311,16 +423,21 @@ function ToggleIcon({ open, iconOpen, iconClosed, ...rest }: ToggleIconProps) {
   return <Icon {...rest} />
 }
 
-function LanguageMenu({ lang, languageName, children }: LanguageMenuProps) {
+function LanguageMenu({
+  lang,
+  languageName,
+  children,
+  'aria-label': ariaLabel
+}: LanguageMenuProps) {
   return (
     <MenuWrapper>
-      <Popover className="flex items-stretch">
+      <Menu aria-label={ariaLabel}>
         <MenuToggleButton lang={lang}>
           <IconLanguages className="hidden md:block size-20" />
           {languageName}
         </MenuToggleButton>
-        <MenuPanel anchor="bottom">{children}</MenuPanel>
-      </Popover>
+        <MenuPanel align="end">{children}</MenuPanel>
+      </Menu>
     </MenuWrapper>
   )
 }
@@ -335,29 +452,30 @@ function SearchMenu(props: SearchProps) {
       {large ? (
         form
       ) : (
-        <Popover className="flex items-stretch">
-          {({ open }) => (
-            <>
-              <SiteHeader.MenuButton
-                aria-label={open ? 'Close search' : 'Open search'}
-                className="flex items-center"
-              >
-                {({ open }) => (
-                  <ToggleIcon
-                    aria-hidden
-                    className="size-[24px]"
-                    open={open}
-                    iconClosed={IconSearch}
-                    iconOpen={IconX}
-                  />
-                )}
-              </SiteHeader.MenuButton>
-              <MenuPanel focus>{form}</MenuPanel>
-            </>
-          )}
-        </Popover>
+        <Menu focus>
+          <SearchMenuButton />
+          <MenuPanel>{form}</MenuPanel>
+        </Menu>
       )}
     </MenuWrapper>
+  )
+}
+
+function SearchMenuButton() {
+  const { open } = useContext(MenuContext)
+  return (
+    <SiteHeader.MenuButton
+      aria-label={open ? 'Close search' : 'Open search'}
+      className="flex items-center"
+    >
+      <ToggleIcon
+        aria-hidden
+        className="size-[24px]"
+        open={open}
+        iconClosed={IconSearch}
+        iconOpen={IconX}
+      />
+    </SiteHeader.MenuButton>
   )
 }
 
@@ -390,11 +508,9 @@ function MainLinksMenu({ heading = 'Menu', children }: MainLinksMenuProps) {
   return (
     <MenuWrapper className="lg:basis-full border-solid border-white border-opacity-30 lg:border-t-1 lg:mt-12 lg:pt-8 lg:col-span-full">
       {large ? (
-        <PopoverGroup>
-          <div className="flex gap-12">{children}</div>
-        </PopoverGroup>
+        <div className="flex gap-12">{children}</div>
       ) : (
-        <Popover>
+        <Menu>
           <SiteHeader.MenuButton aria-label={heading}>
             {({ open }) => (
               <div className="flex flex-col items-center min-w-28">
@@ -413,10 +529,8 @@ function MainLinksMenu({ heading = 'Menu', children }: MainLinksMenuProps) {
               </div>
             )}
           </SiteHeader.MenuButton>
-          <MenuPanel className="p-0 gap-0">
-            <PopoverGroup>{children}</PopoverGroup>
-          </MenuPanel>
-        </Popover>
+          <MenuPanel className="p-0 gap-0">{children}</MenuPanel>
+        </Menu>
       )}
     </MenuWrapper>
   )
@@ -425,10 +539,10 @@ function MainLinksMenu({ heading = 'Menu', children }: MainLinksMenuProps) {
 function LinksMenu({ heading, children, name }: LinksMenuProps) {
   const large = useBreakpoint('lg')
   return large ? (
-    <Popover>
+    <Menu>
       <MenuToggleButton className="px-12 py-8">{heading}</MenuToggleButton>
       <MenuPanel>{children}</MenuPanel>
-    </Popover>
+    </Menu>
   ) : (
     <MobileLinksMenu {...{ heading, children, name }} />
   )

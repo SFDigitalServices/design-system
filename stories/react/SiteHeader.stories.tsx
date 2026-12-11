@@ -129,12 +129,8 @@ export const LanguageMenu: SiteHeaderStory = {
     languages: true
   },
   argTypes: disableArgTypes('languages'),
-  async play({ canvas, userEvent, args }) {
-    const menuLabel =
-      (args.selectedLanguage === 'other'
-        ? args.otherLanguage
-        : args.selectedLanguage) || 'English'
-    const menuButton = canvas.getByText(menuLabel, { collapseWhitespace: true })
+  async play({ canvas, userEvent }) {
+    const menuButton = canvas.getByLabelText('language selector')
     expect(menuButton).toBeInTheDocument()
     await userEvent.click(menuButton)
   }
@@ -143,6 +139,71 @@ export const LanguageMenu: SiteHeaderStory = {
 export const LanguageMenuMobile: SiteHeaderStory = {
   ...LanguageMenu,
   globals: MOBILE_VIEWPORT
+}
+
+export const MenuDismissal: SiteHeaderStory = {
+  render() {
+    return (
+      <div className="min-h-[300px]">
+        <SiteHeader href="#" citySeal={null}>
+          {['First', 'Second'].map((name) => (
+            <SiteHeader.Menu key={name}>
+              <SiteHeader.MenuButton>
+                {({ open }) => `${name} ${open ? 'open' : 'closed'}`}
+              </SiteHeader.MenuButton>
+              <SiteHeader.MenuPanel>
+                <SiteHeader.MenuLink href="#">{name} link</SiteHeader.MenuLink>
+              </SiteHeader.MenuPanel>
+            </SiteHeader.Menu>
+          ))}
+        </SiteHeader>
+      </div>
+    )
+  },
+  async play({ canvas, canvasElement, step, userEvent }) {
+    const first = canvas.getByText(/^First/, { selector: 'summary' })
+    const second = canvas.getByText(/^Second/, { selector: 'summary' })
+    const firstMenu = first.closest('details')!
+    const secondMenu = second.closest('details')!
+
+    const open = async (summary: HTMLElement, name: string) => {
+      await userEvent.click(summary)
+      await waitFor(() => expect(summary).toHaveTextContent(`${name} open`))
+    }
+
+    await step('Escape closes the menu and returns focus', async () => {
+      await open(first, 'First')
+      await userEvent.keyboard('{Escape}')
+      expect(firstMenu).not.toHaveAttribute('open')
+      expect(first).toHaveFocus()
+    })
+
+    await step('Clicking outside closes the menu', async () => {
+      await open(first, 'First')
+      await userEvent.click(canvasElement)
+      expect(firstMenu).not.toHaveAttribute('open')
+    })
+
+    await step('Opening another menu closes the first', async () => {
+      await open(first, 'First')
+      await open(second, 'Second')
+      await waitFor(() => expect(firstMenu).not.toHaveAttribute('open'))
+      expect(secondMenu).toHaveAttribute('open')
+    })
+
+    await step('Keyboard-activating another menu closes it', async () => {
+      // user-event doesn't turn Enter into a click on <summary>, so do what
+      // the browser does natively: focus, then click
+      first.focus()
+      first.click()
+      await waitFor(() => expect(first).toHaveTextContent('First open'))
+      expect(secondMenu).not.toHaveAttribute('open')
+      second.focus()
+      second.click()
+      await waitFor(() => expect(firstMenu).not.toHaveAttribute('open'))
+      expect(secondMenu).toHaveAttribute('open')
+    })
+  }
 }
 
 export const MobileSearch: SiteHeaderStory = {
@@ -209,7 +270,11 @@ export const MobileLinksMenu: SiteHeaderStory = {
 
 function Languages({ selected }: { selected?: string }) {
   return (
-    <SiteHeader.LanguageMenu lang="en" languageName={selected || 'English'}>
+    <SiteHeader.LanguageMenu
+      lang="en"
+      aria-label="language selector"
+      languageName={selected || 'English'}
+    >
       <SiteHeader.MenuLink href="#" lang="en" hrefLang="en">
         English
       </SiteHeader.MenuLink>
