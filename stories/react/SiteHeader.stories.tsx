@@ -1,3 +1,4 @@
+import type { SiteHeaderStrings } from '#src/react'
 import { SiteHeader } from '#src/react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, waitFor, within } from 'storybook/test'
@@ -5,10 +6,37 @@ import citySeal from '../../.storybook/assets/city-seal-white-2x.png'
 import { ALL_MODES } from '../helpers'
 import { disableArgTypes } from '../utils'
 
+const STRINGS_BY_LANG = {
+  en: {},
+  es: {
+    searchButtonLabel: 'Buscar',
+    languageMenuLabel: 'Idioma',
+    linksMenuText: 'Menú',
+    searchMenuLabel: 'Menú de búsqueda',
+    searchInputLabel: 'Buscar',
+    searchInputPlaceholder: 'Buscar',
+    selectedLanguage: 'Español'
+  },
+  fil: {
+    selectedLanguage: 'Filipino',
+    searchInputPlaceholder: 'Maghanap'
+  },
+  'vi-vn': {
+    selectedLanguage: 'Việt Tiếng',
+    linksMenuText: 'Thực đơn',
+    searchInputLabel: 'Tìm kiếm',
+    searchInputPlaceholder: 'Tìm kiếm'
+  },
+  'zh-hant': {
+    selectedLanguage: '繁體中文',
+    searchInputLabel: '搜尋',
+    searchInputPlaceholder: '搜尋'
+  }
+} satisfies Record<string, Partial<SiteHeaderStrings>>
+
 type SiteHeaderArgs = {
   languages?: boolean
-  selectedLanguage?: string
-  otherLanguage?: string
+  lang?: keyof typeof STRINGS_BY_LANG
   search?: boolean
   links?: boolean
   citySeal?: boolean
@@ -23,8 +51,7 @@ const meta: Meta<SiteHeaderArgs> = {
   args: {
     citySeal: true,
     languages: true,
-    selectedLanguage: 'English',
-    otherLanguage: 'Русский',
+    lang: 'en',
     search: true,
     links: true
   },
@@ -34,31 +61,16 @@ const meta: Meta<SiteHeaderArgs> = {
       description: 'Turn this off to see the circle placeholder'
     },
     languages: {
-      name: 'Language',
+      name: 'Show language menu',
       control: 'boolean'
     },
-    selectedLanguage: {
-      name: 'Language (selected)',
-      control: 'select',
-      options: [
-        'English',
-        'Español',
-        '繁體中文',
-        'Filipino',
-        'Tiếng Việt',
-        'other'
-      ],
+    lang: {
+      name: 'Language',
       if: {
         arg: 'languages'
-      }
-    },
-    otherLanguage: {
-      name: 'Language (specify)',
-      type: 'string',
-      if: {
-        arg: 'selectedLanguage',
-        eq: 'other'
-      }
+      },
+      control: 'select',
+      options: Object.keys(STRINGS_BY_LANG)
     },
     search: {
       name: 'Search',
@@ -85,24 +97,15 @@ const meta: Meta<SiteHeaderArgs> = {
       url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=21525-163318&m=dev'
     }
   },
-  render({
-    citySeal,
-    languages,
-    selectedLanguage,
-    otherLanguage,
-    search,
-    links
-  }) {
+  render({ citySeal, languages, lang, search, links }) {
     return (
       <div className="min-h-[500px]">
-        <SiteHeader href="#" citySeal={citySeal ? CITY_SEAL : null}>
-          {languages ? (
-            <Languages
-              selected={
-                selectedLanguage === 'other' ? otherLanguage : selectedLanguage
-              }
-            />
-          ) : null}
+        <SiteHeader
+          href="#"
+          citySeal={citySeal ? CITY_SEAL : null}
+          strings={STRINGS_BY_LANG[lang || 'en']}
+        >
+          {languages ? <Languages /> : null}
           {search ? <SearchMenu /> : null}
           {links ? <Links /> : null}
         </SiteHeader>
@@ -145,7 +148,7 @@ export const MenuDismissal: SiteHeaderStory = {
   render() {
     return (
       <div className="min-h-[300px]">
-        <SiteHeader href="#" citySeal={null}>
+        <SiteHeader href="#">
           {['First', 'Second'].map((name) => (
             <SiteHeader.Menu key={name}>
               <SiteHeader.MenuButton>
@@ -268,13 +271,9 @@ export const MobileLinksMenu: SiteHeaderStory = {
   }
 }
 
-function Languages({ selected }: { selected?: string }) {
+function Languages() {
   return (
-    <SiteHeader.LanguageMenu
-      lang="en"
-      aria-label="language selector"
-      languageName={selected || 'English'}
-    >
+    <SiteHeader.LanguageMenu>
       <SiteHeader.MenuLink href="#" lang="en" hrefLang="en">
         English
       </SiteHeader.MenuLink>

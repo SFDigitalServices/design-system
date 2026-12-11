@@ -1,15 +1,14 @@
 'use client'
 // istanbul ignore file
+import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import {
   createContext,
   useContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
-  useState,
-  type ComponentProps,
-  type ComponentType,
-  type ReactNode
+  useState
 } from 'react'
 import { BUTTON_VARIANTS } from './Button'
 import { Container } from './Container'
@@ -32,10 +31,49 @@ const Header = classed('header', {
   base: 'bg-primary700 text-white relative link:cursor-pointer'
 })
 
+/**
+ * The text that `SiteHeader` and its subcomponents render on their own (as
+ * opposed to text that you pass as children or props). Translate these by
+ * passing a (partial) `strings` object to `<SiteHeader>`.
+ */
+export type SiteHeaderStrings = {
+  /** Label of the button that toggles the search menu on small viewports */
+  searchMenuLabel: string
+  /** Label of the search submit button */
+  searchButtonLabel: string
+  /** Label of the search text input */
+  searchInputLabel: string
+  /** search input placeholder */
+  searchInputPlaceholder: string
+  /** Default heading (and label) of `MainLinksMenu` on small viewports ("Menu") */
+  linksMenuText: string
+  /** aria-label of the language selector */
+  languageMenuLabel: string
+  /** Selected language name */
+  selectedLanguage: string
+}
+
+export const DEFAULT_SITE_HEADER_STRINGS: SiteHeaderStrings = {
+  searchButtonLabel: 'Search',
+  searchInputLabel: 'Search',
+  searchInputPlaceholder: '',
+  searchMenuLabel: 'Search menu',
+  linksMenuText: 'Menu',
+  languageMenuLabel: 'Language',
+  selectedLanguage: 'English'
+}
+
+const StringsContext = createContext(DEFAULT_SITE_HEADER_STRINGS)
+
 type SiteHeaderProps = ComponentProps<typeof Header> & {
   citySeal?: ClassifiableElement | null
   href?: string
-  languageMenu?: ReactNode
+  /**
+   * Override any of the header's built-in (English) strings, e.g. to localize
+   * it: `<SiteHeader strings={{ searchButtonLabel: 'Buscar' }}>`. Omitted
+   * strings fall back to English.
+   */
+  strings?: Partial<SiteHeaderStrings>
 }
 
 /**
@@ -147,17 +185,11 @@ const searchInputClasses = classes(
   `.trim()
 )
 
-const SearchInput = classed('input', {
-  base: searchInputClasses,
-  defaultProps: {
-    type: 'text'
-  }
-})
-
 const SearchButton = classed(
   function SearchButton(props: ComponentProps<'button'>) {
+    const strings = useContext(StringsContext)
     return (
-      <button {...props}>
+      <button aria-label={strings.searchButtonLabel} {...props}>
         <IconSearch className="size-20" />
       </button>
     )
@@ -170,51 +202,52 @@ const SearchButton = classed(
         appearance-none bg-primary100 text-primary700
         px-12 rounded-l-0
       `.trim()
-    ),
-    defaultProps: {
-      'aria-label': 'Search'
-    }
+    )
   }
 )
 
 export const SiteHeader = Object.assign(
   function SiteHeader({
     citySeal,
-    href = 'https://www.sf.gov/',
+    href,
     children,
+    strings,
     ...rest
   }: SiteHeaderProps) {
-    const large = useBreakpoint('lg')
+    const mergedStrings = { ...DEFAULT_SITE_HEADER_STRINGS, ...strings }
     return (
-      <Header {...rest}>
-        <Container className="mx-12">
-          <div className="flex items-stretch gap-8 md:gap-12 lg:gap-20 lg:py-12">
-            <Link
-              className="hidden sm:block self-center shrink-0 py-8 lg:py-0"
-              href={href}
-            >
-              {classify(
-                citySeal || (
-                  <div className="border-2 border-dotted border-white rounded-full" />
-                ),
-                'size-[42px] md:size-[48px] lg:size-[112px]'
-              )}
-            </Link>
-            <div
-              className={`
+      <StringsContext.Provider value={mergedStrings}>
+        <Header data-testid="site-header" {...rest}>
+          <Container className="mx-12">
+            <div className="flex items-stretch gap-8 md:gap-12 lg:gap-20 lg:py-12">
+              <Link
+                className="hidden sm:block self-center shrink-0 py-8 lg:py-0"
+                href={href}
+                data-testid="site-header-city-seal"
+              >
+                {classify(
+                  citySeal || (
+                    <div className="border-2 border-dotted border-white rounded-full" />
+                  ),
+                  'size-[42px] md:size-[48px] lg:size-[112px]'
+                )}
+              </Link>
+              <div
+                className={`
                 basis-full flex flex-nowrap items-stretch justify-end
                 lg:flex-wrap lg:gap-12
                 self-center
               `}
-            >
-              <Link className="block self-center mr-auto" href={href}>
-                <CCSFLockup />
-              </Link>
-              {children}
+              >
+                <Link className="block self-center mr-auto" href={href}>
+                  <CCSFLockup data-testid="site-header-ccsf-lockup" />
+                </Link>
+                {children}
+              </div>
             </div>
-          </div>
-        </Container>
-      </Header>
+          </Container>
+        </Header>
+      </StringsContext.Provider>
     )
   },
   {
@@ -224,8 +257,8 @@ export const SiteHeader = Object.assign(
      */
     ButtonLink: withDisplayName(ButtonLink, 'SiteHeader.ButtonLink'),
     /**
-     * Render the language menu (always visible). The `lang` and `languageName`
-     * props are used to render the button that toggles the menu: `languageName`
+     * Render the language menu (always visible). The `lang` and `selectedLanguage`
+     * props are used to render the button that toggles the menu: `selectedLanguage`
      * is displayed as the button's text. The children should be
      * `SiteHeader.MenuItem` elements, each with a `lang` and, if used as a
      * link, `hrefLang` props.
@@ -287,20 +320,13 @@ function CCSFLockup() {
   return (
     <div className="leading-[1] whitespace-nowrap lg:pl-12">
       <div className="font-sans text-[10px] sm:text-[12px] md:text-[16px] lg:text-[14px] lg:leading-[24px]">
-        City &amp; County of
+        City & County of
       </div>
       <div className="font-slab font-bold text-[16px] sm:text-[18px] md:text-[24px] lg:text-[32px] lg:leading-[34px]">
         San Francisco
       </div>
     </div>
   )
-}
-
-type LanguageMenuProps = {
-  lang: string
-  'aria-label': string
-  languageName: string
-  children: ReactNode
 }
 
 type MenuState = { open: boolean }
@@ -423,18 +449,28 @@ function ToggleIcon({ open, iconOpen, iconClosed, ...rest }: ToggleIconProps) {
   return <Icon {...rest} />
 }
 
+type LanguageMenuProps = {
+  children: ReactNode
+  lang?: string
+  /** Defaults to `strings.selectedLanguage` */
+  selectedLanguage?: string
+  /** Defaults to `strings.languageMenuLabel` */
+  'aria-label'?: string
+}
+
 function LanguageMenu({
   lang,
-  languageName,
+  selectedLanguage,
   children,
   'aria-label': ariaLabel
 }: LanguageMenuProps) {
+  const strings = useContext(StringsContext)
   return (
     <MenuWrapper>
-      <Menu aria-label={ariaLabel}>
+      <Menu aria-label={ariaLabel || strings.languageMenuLabel}>
         <MenuToggleButton lang={lang}>
           <IconLanguages className="hidden md:block size-20" />
-          {languageName}
+          {selectedLanguage || strings.selectedLanguage}
         </MenuToggleButton>
         <MenuPanel align="end">{children}</MenuPanel>
       </Menu>
@@ -461,13 +497,21 @@ function SearchMenu(props: SearchProps) {
   )
 }
 
-function SearchMenuButton() {
+type SearchMenuButtonProps = {
+  /** Defaults to `strings.searchMenuLabel` */
+  'aria-label'?: string | ((open: boolean) => string)
+}
+
+function SearchMenuButton({ 'aria-label': ariaLabel }: SearchMenuButtonProps) {
   const { open } = useContext(MenuContext)
+  const strings = useContext(StringsContext)
+  const label = useMemo(() => {
+    if (typeof ariaLabel === 'function') return ariaLabel(open)
+    return ariaLabel || strings.searchMenuLabel
+  }, [ariaLabel, open, strings])
+
   return (
-    <SiteHeader.MenuButton
-      aria-label={open ? 'Close search' : 'Open search'}
-      className="flex items-center"
-    >
+    <SiteHeader.MenuButton aria-label={label} className="flex items-center">
       <ToggleIcon
         aria-hidden
         className="size-[24px]"
@@ -479,12 +523,24 @@ function SearchMenuButton() {
   )
 }
 
+const StyledSearch = classed('input', {
+  base: searchInputClasses,
+  defaultProps: {
+    type: 'text'
+  }
+})
+
+function SearchInput(props: ComponentProps<typeof StyledSearch>) {
+  const strings = useContext(StringsContext)
+  return <StyledSearch aria-label={strings.searchInputLabel} {...props} />
+}
+
 function SearchForm(props: SearchProps) {
   return (
     <form method="get" {...props}>
       <SiteHeader.SearchField>
-        <SiteHeader.SearchInput aria-label="Enter search terms" />
-        <SiteHeader.SearchButton aria-label="Search" type="submit" />
+        <SiteHeader.SearchInput />
+        <SiteHeader.SearchButton type="submit" />
       </SiteHeader.SearchField>
     </form>
   )
@@ -503,7 +559,9 @@ type LinksMenuProps = MainLinksMenuProps & {
   name?: string
 }
 
-function MainLinksMenu({ heading = 'Menu', children }: MainLinksMenuProps) {
+function MainLinksMenu({ heading, children }: MainLinksMenuProps) {
+  const strings = useContext(StringsContext)
+  heading ??= strings.linksMenuText
   const large = useBreakpoint('lg')
   return (
     <MenuWrapper className="lg:basis-full border-solid border-white border-opacity-30 lg:border-t-1 lg:mt-12 lg:pt-8 lg:col-span-full">
@@ -536,15 +594,16 @@ function MainLinksMenu({ heading = 'Menu', children }: MainLinksMenuProps) {
   )
 }
 
-function LinksMenu({ heading, children, name }: LinksMenuProps) {
+function LinksMenu(props: LinksMenuProps) {
   const large = useBreakpoint('lg')
+  const { heading, children, name } = props
   return large ? (
     <Menu>
       <MenuToggleButton className="px-12 py-8">{heading}</MenuToggleButton>
       <MenuPanel>{children}</MenuPanel>
     </Menu>
   ) : (
-    <MobileLinksMenu {...{ heading, children, name }} />
+    <MobileLinksMenu {...{ heading, name }}>{children}</MobileLinksMenu>
   )
 }
 
