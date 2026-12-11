@@ -1,7 +1,9 @@
 import { SiteHeader } from '#src/react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, waitFor, within } from 'storybook/test'
 import citySeal from '../../.storybook/assets/city-seal-white-2x.png'
 import { ALL_MODES } from '../helpers'
+import { disableArgTypes } from '../utils'
 
 type SiteHeaderArgs = {
   languages?: boolean
@@ -95,13 +97,13 @@ const meta: Meta<SiteHeaderArgs> = {
       <div className="min-h-[500px]">
         <SiteHeader href="#" citySeal={citySeal ? CITY_SEAL : null}>
           {languages ? (
-            <LanguageMenu
+            <Languages
               selected={
                 selectedLanguage === 'other' ? otherLanguage : selectedLanguage
               }
             />
           ) : null}
-          {search ? <Search /> : null}
+          {search ? <SearchMenu /> : null}
           {links ? <Links /> : null}
         </SiteHeader>
       </div>
@@ -115,7 +117,97 @@ type SiteHeaderStory = StoryObj<typeof meta>
 
 export const Default: SiteHeaderStory = {}
 
-function LanguageMenu({ selected }: { selected?: string }) {
+const MOBILE_VIEWPORT = {
+  viewport: {
+    value: 'xs',
+    isRotated: false
+  }
+}
+
+export const LanguageMenu: SiteHeaderStory = {
+  args: {
+    languages: true
+  },
+  argTypes: disableArgTypes('languages'),
+  async play({ canvas, userEvent, args }) {
+    const menuLabel =
+      (args.selectedLanguage === 'other'
+        ? args.otherLanguage
+        : args.selectedLanguage) || 'English'
+    const menuButton = canvas.getByText(menuLabel, { collapseWhitespace: true })
+    expect(menuButton).toBeInTheDocument()
+    await userEvent.click(menuButton)
+  }
+}
+
+export const LanguageMenuMobile: SiteHeaderStory = {
+  ...LanguageMenu,
+  globals: MOBILE_VIEWPORT
+}
+
+export const MobileSearch: SiteHeaderStory = {
+  args: {
+    search: true
+  },
+  argTypes: disableArgTypes('search'),
+  globals: MOBILE_VIEWPORT,
+  async play({ canvas, canvasElement, step, userEvent }) {
+    const menuButton = canvas.getByLabelText('Open search')
+    expect(menuButton).toBeVisible()
+    await step('Open search menu', async () => {
+      await userEvent.click(menuButton)
+      const root = within(canvasElement.ownerDocument.body)
+      const searchInput = await root.findByRole('textbox', {
+        name: 'Enter search terms'
+      })
+      expect(searchInput).toBeVisible()
+      await waitFor(() => expect(searchInput).toHaveFocus())
+      const searchButton = await root.findByRole('button', { name: 'Search' })
+      expect(searchButton).toBeVisible()
+    })
+  }
+}
+
+export const MobileLinksMenu: SiteHeaderStory = {
+  args: {
+    links: true
+  },
+  argTypes: disableArgTypes('links'),
+  globals: MOBILE_VIEWPORT,
+  async play({ canvas, canvasElement, step, userEvent }) {
+    const menuButton = canvas.getByLabelText('Menu')
+    expect(menuButton).toBeVisible()
+    await userEvent.click(menuButton)
+
+    const root = within(canvasElement.ownerDocument.body)
+
+    await step('Services menu', async ({ step }) => {
+      const servicesMenu = await root.findByRole('group', { name: /Services/ })
+      const summary = within(servicesMenu).getByText('Services')
+      expect(summary).toBeVisible()
+
+      const getMarriedLink = within(servicesMenu).getByRole('link', {
+        name: /Get married/
+      })
+      await step('Open menu, show link', async () => {
+        await userEvent.click(summary)
+        expect(servicesMenu).toHaveAttribute('open')
+        expect(getMarriedLink).toBeVisible()
+      })
+      await step('Close menu, hide link', async () => {
+        await userEvent.click(summary)
+        expect(getMarriedLink).not.toBeVisible()
+      })
+    })
+
+    await step('Jobs link', async () => {
+      const jobsLink = await root.findByRole('link', { name: 'Jobs' })
+      expect(jobsLink).toBeVisible()
+    })
+  }
+}
+
+function Languages({ selected }: { selected?: string }) {
   return (
     <SiteHeader.LanguageMenu lang="en" languageName={selected || 'English'}>
       <SiteHeader.MenuLink href="#" lang="en" hrefLang="en">
@@ -137,10 +229,9 @@ function LanguageMenu({ selected }: { selected?: string }) {
   )
 }
 
-function Search() {
+function SearchMenu() {
   return (
     <SiteHeader.SearchMenu
-      input={<input type="text" name="q" />}
       onSubmit={function (e) {
         e.preventDefault()
         alert(
