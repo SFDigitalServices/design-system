@@ -1,9 +1,9 @@
 import type { SiteHeaderStrings } from '#src/react'
-import { SiteHeader } from '#src/react'
+import { ImageHeader, PageHeader, SiteHeader } from '#src/react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, waitFor, within } from 'storybook/test'
 import citySeal from '../../.storybook/assets/city-seal-white-2x.png'
-import { ALL_MODES } from '../helpers'
+import { ALL_MODES, HEADER_IMAGES, renderImage } from '../helpers'
 import { disableArgTypes } from '../utils'
 
 const STRINGS_BY_LANG = {
@@ -97,19 +97,33 @@ const meta: Meta<SiteHeaderArgs> = {
       url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=21525-163318&m=dev'
     }
   },
+  decorators: [
+    (Story) => (
+      <>
+        <Story />
+        <ImageHeader image={renderImage(HEADER_IMAGES.DPH)}>
+          <PageHeader title="My cool page" description="Some cool stuff" />
+        </ImageHeader>
+      </>
+    ),
+    // prevent mobile viewports from double-scrolling
+    (Story) => (
+      <div className="min-h-[500px]">
+        <Story />
+      </div>
+    )
+  ],
   render({ citySeal, languages, lang, search, links }) {
     return (
-      <div className="min-h-[500px]">
-        <SiteHeader
-          href="#"
-          citySeal={citySeal ? CITY_SEAL : null}
-          strings={STRINGS_BY_LANG[lang || 'en']}
-        >
-          {languages ? <Languages /> : null}
-          {search ? <SearchMenu /> : null}
-          {links ? <Links /> : null}
-        </SiteHeader>
-      </div>
+      <SiteHeader
+        homepageUrl="#"
+        citySeal={citySeal ? CITY_SEAL : null}
+        strings={STRINGS_BY_LANG[lang || 'en']}
+      >
+        {languages ? <Languages /> : null}
+        {search ? <SearchMenu /> : null}
+        {links ? <Links /> : null}
+      </SiteHeader>
     )
   }
 }
@@ -147,20 +161,18 @@ export const LanguageMenuMobile: SiteHeaderStory = {
 export const MenuDismissal: SiteHeaderStory = {
   render() {
     return (
-      <div className="min-h-[300px]">
-        <SiteHeader href="#">
-          {['First', 'Second'].map((name) => (
-            <SiteHeader.Menu key={name}>
-              <SiteHeader.MenuButton>
-                {({ open }) => `${name} ${open ? 'open' : 'closed'}`}
-              </SiteHeader.MenuButton>
-              <SiteHeader.MenuPanel>
-                <SiteHeader.MenuLink href="#">{name} link</SiteHeader.MenuLink>
-              </SiteHeader.MenuPanel>
-            </SiteHeader.Menu>
-          ))}
-        </SiteHeader>
-      </div>
+      <SiteHeader homepageUrl="#">
+        {['First', 'Second'].map((name) => (
+          <SiteHeader.Menu key={name}>
+            <SiteHeader.MenuButton>
+              {({ open }) => `${name} ${open ? 'open' : 'closed'}`}
+            </SiteHeader.MenuButton>
+            <SiteHeader.MenuPanel>
+              <SiteHeader.MenuLink href="#">{name} link</SiteHeader.MenuLink>
+            </SiteHeader.MenuPanel>
+          </SiteHeader.Menu>
+        ))}
+      </SiteHeader>
     )
   },
   async play({ canvas, canvasElement, step, userEvent }) {
@@ -295,16 +307,18 @@ function Languages() {
 
 function SearchMenu() {
   return (
-    <SiteHeader.SearchMenu
-      onSubmit={function (e) {
-        e.preventDefault()
-        alert(
-          `You searched for ${JSON.stringify(
-            new FormData(e.currentTarget).get('q')
-          )}`
-        )
-      }}
-    />
+    <SiteHeader.SearchMenu>
+      <SiteHeader.SearchForm
+        onSubmit={(event) => {
+          event.preventDefault()
+          alert(
+            `You searched for ${JSON.stringify(
+              new FormData(event.currentTarget).get('q')
+            )}`
+          )
+        }}
+      />
+    </SiteHeader.SearchMenu>
   )
 }
 

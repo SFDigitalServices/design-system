@@ -1,12 +1,15 @@
 'use client'
-// istanbul ignore file
-import type { ComponentProps, ComponentType, ReactNode } from 'react'
+import type {
+  ComponentProps,
+  ComponentType,
+  PropsWithChildren,
+  ReactNode
+} from 'react'
 import {
   createContext,
   useContext,
   useEffect,
   useId,
-  useMemo,
   useRef,
   useState
 } from 'react'
@@ -25,7 +28,7 @@ import {
   IconX
 } from './icons'
 import type { ClassifiableElement } from './utils'
-import { classed, classes, classify, withDisplayName } from './utils'
+import { classed, classes, classify, withSubcomponents } from './utils'
 
 const Header = classed('header', {
   base: 'bg-primary700 text-white relative link:cursor-pointer'
@@ -67,7 +70,8 @@ const StringsContext = createContext(DEFAULT_SITE_HEADER_STRINGS)
 
 type SiteHeaderProps = ComponentProps<typeof Header> & {
   citySeal?: ClassifiableElement | null
-  href?: string
+  /** Determines the `href` of the links on the City Seal and lockup */
+  homepageUrl?: string
   /**
    * Override any of the header's built-in (English) strings, e.g. to localize
    * it: `<SiteHeader strings={{ searchButtonLabel: 'Buscar' }}>`. Omitted
@@ -83,33 +87,18 @@ const Link = classed('a', 'focus-visible:outline-white')
 
 const menuButtonClasses = classes(
   `
-    !font-bold
-    text-[12px]
-    leading-20
-    md:text-label-xs
-    flex
-    self-stretch
-    items-center
-    gap-[6px]
-    lg:gap-4
-    py-12
-    px-4 xs:px-8 sm:px-12
-    border-solid
-    border-[3px]
-    border-[transparent]
-    focus:outline-none
-    focus:rounded-4
-    focus:bg-primary800
-    focus:border-white
+    !font-bold text-[12px] leading-20 md:text-label-xs
+    self-stretch flex items-center gap-[6px] lg:gap-8
+    px-4 py-12 xs:px-8 sm:px-12
+    border-solid border-[3px] border-[transparent]
+    focus:outline-none focus:rounded-4 focus:bg-primary800 focus:border-white
     relative focus:z-10
-    group-open/menu:bg-white
-    group-open/menu:text-primary700
-    group-open/menu:rounded-4
-    group-open/menu:border-[transparent]
+    group-open/menu:bg-white group-open/menu:text-primary700
+    group-open/menu:rounded-4 group-open/menu:border-[transparent]
   `.trim()
 )
 
-const MobileLinkHeading = classed('span', TEXT_CLASSES.headingLg, '!mb-0 block')
+const largeHeadingClasses = classes(TEXT_CLASSES.headingLg, '!mb-0 block')
 
 const MenuSummary = classed(
   'summary',
@@ -126,12 +115,11 @@ const MenuWrapper = classed('div', 'flex items-stretch lg:py-0 lg:items-center')
 const MenuPanel = classed('div', {
   base: `
     absolute inset-x-0 top-full z-50
-    bg-neutral50 text-black
-    p-20
-    lg:w-max lg:rounded-4
     flex flex-col gap-8
-    lg:mt-4
+    bg-neutral50 text-black
     shadow-md
+    p-20
+    lg:w-max lg:rounded-4 lg:mt-4
   `,
   variants: {
     align: {
@@ -179,11 +167,18 @@ const commonSearchClasses = classes(
 const searchInputClasses = classes(
   commonSearchClasses,
   `
-    basis-full
+    order-1 basis-full
     appearance-none bg-white text-black
     py-8 rounded-r-0
   `.trim()
 )
+
+const StyledSearch = classed('input', {
+  base: searchInputClasses,
+  defaultProps: {
+    type: 'text'
+  }
+})
 
 const SearchButton = classed(
   function SearchButton(props: ComponentProps<'button'>) {
@@ -198,6 +193,7 @@ const SearchButton = classed(
     base: classes(
       commonSearchClasses,
       `
+        order-2
         flex items-center justify-center shrink-0
         appearance-none bg-primary100 text-primary700
         px-12 rounded-l-0
@@ -206,10 +202,34 @@ const SearchButton = classed(
   }
 )
 
-export const SiteHeader = Object.assign(
+const MenuContext = createContext<MenuState>({ open: false })
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+const MobileLinksMenuIcon = classed('svg', 'text-black size-[24px] shrink-0')
+
+const StyledMainLink = classed('a', {
+  variants: {
+    large: {
+      true: classes(menuButtonClasses, 'px-12 py-8'),
+      false: classes(
+        largeHeadingClasses,
+        'px-20 py-16 border-solid border-b-1 border-neutral200'
+      )
+    }
+  }
+})
+
+function MainLink(props: ComponentProps<'a'>) {
+  const large = useBreakpoint('lg')
+  return <StyledMainLink large={!!large} as="a" {...props} />
+}
+
+export const SiteHeader = withSubcomponents(
   function SiteHeader({
     citySeal,
-    href,
+    homepageUrl: href,
     children,
     strings,
     ...rest
@@ -218,7 +238,7 @@ export const SiteHeader = Object.assign(
     return (
       <StringsContext.Provider value={mergedStrings}>
         <Header data-testid="site-header" {...rest}>
-          <Container className="mx-12">
+          <Container>
             <div className="flex items-stretch gap-8 md:gap-12 lg:gap-20 lg:py-12">
               <Link
                 className="hidden sm:block self-center shrink-0 py-8 lg:py-0"
@@ -251,11 +271,10 @@ export const SiteHeader = Object.assign(
     )
   },
   {
-    displayName: 'SiteHeader',
     /**
      * Render a menu link as a button, typically at the bottom of a `LinksMenu`.
      */
-    ButtonLink: withDisplayName(ButtonLink, 'SiteHeader.ButtonLink'),
+    ButtonLink,
     /**
      * Render the language menu (always visible). The `lang` and `selectedLanguage`
      * props are used to render the button that toggles the menu: `selectedLanguage`
@@ -263,34 +282,44 @@ export const SiteHeader = Object.assign(
      * `SiteHeader.MenuItem` elements, each with a `lang` and, if used as a
      * link, `hrefLang` props.
      */
-    LanguageMenu: withDisplayName(LanguageMenu, 'SiteHeader.LanguageMenu'),
+    LanguageMenu,
+    /**
+     * Renders the top-level links menu, which collapses into a hamburger on
+     * smaller screens.
+     */
+    MainLinksMenu,
     /**
      * Render a menu of links within a `MainLinksMenu`. These are
      * rendered as `<details>` on small viewports and popovers on large.
      * LinksMenu elements can contain `MenuLink` and `ButtonLink` children.
      */
-    LinksMenu: withDisplayName(LinksMenu, 'SiteHeader.LinksMenu'),
+    LinksMenu,
     /**
-     * Renders the top-level links menu, which collapses into a hamburger on
-     * smaller screens.
+     * Render a single link (rather than a submenu) in a `MainLinksMenu`
      */
-    MainLinksMenu: withDisplayName(MainLinksMenu, 'SiteHeader.MainLinksMenu'),
-    MainLink: withDisplayName(MainLink, 'SiteHeader.MainLink'),
+    MainLink,
     /**
      * A disclosure menu rendered as a `<details>` element. It closes when you
      * click or focus outside of it, or press Escape. Compose it with
      * `SiteHeader.MenuButton` (the `<summary>`) and `SiteHeader.MenuPanel`.
      */
-    Menu: withDisplayName(Menu, 'SiteHeader.Menu'),
+    Menu,
     /**
-     * Renders the `<summary>` that opens and closes a `SiteHeader.Menu`.
-     * `children` may be a function that receives `{ open }`.
+     * The button (`<summary>`) that toggles the `Menu` component.
      */
-    MenuButton: withDisplayName(MenuButton, 'SiteHeader.MenuButton'),
-    MenuDivider: withDisplayName(MenuDivider, 'SiteHeader.MenuDivider'),
-    MenuHeading: withDisplayName(MenuHeading, 'SiteHeader.MenuHeading'),
+    MenuButton,
     /**
-     * Use these to render links inside a `SiteHeader.LinkMenu` or
+     * The panel that holds a `SiteHeader.Menu`'s content. On large viewports
+     * it's positioned below the menu, aligned to its `start` (default) or
+     * `end`.
+     */
+    MenuPanel,
+    /** Renders a horizontal divider between links in a `LinksMenu` */
+    MenuDivider,
+    /** Renders a static text heading above a group of links in a `LinksMenu` */
+    MenuHeading,
+    /**
+     * Use this to render links inside a `SiteHeader.LinkMenu` or
      * `SiteHeader.LanguageMenu`:
      *
      * ```tsx
@@ -301,28 +330,50 @@ export const SiteHeader = Object.assign(
      * </SiteHeader.LinksMenu>
      * ```
      */
-    MenuLink: withDisplayName(MenuLink, 'SiteHeader.MenuLink'),
+    MenuLink,
     /**
-     * The panel that holds a `SiteHeader.Menu`'s content. On large viewports
-     * it's positioned below the menu, aligned to its `start` (default) or
-     * `end`.
+     * Renders the responsive shell that switches from mobile menu to visible
+     * form on large screens. If you pass no children to this component will
+     * render a `<SearchForm />` by default.
      */
-    MenuPanel: withDisplayName(MenuPanel, 'SiteHeader.MenuPanel'),
-    SearchMenu: withDisplayName(SearchMenu, 'SiteHeader.SearchMenu'),
-    SearchButton: withDisplayName(SearchButton, 'SiteHeader.SearchButton'),
-    SearchField: withDisplayName(SearchField, 'SiteHeader.SearchField'),
-    SearchForm: withDisplayName(SearchForm, 'SiteHeader.SearchForm'),
-    SearchInput: withDisplayName(SearchInput, 'SiteHeader.SearchInput')
+    SearchMenu,
+    /**
+     * Renders an HTML `<form>` with the `SearchInput` and `SearchButton`
+     * components and their default props.
+     */
+    SearchForm,
+    /** The styled `<input type="text">` in a `SearchForm` */
+    SearchInput,
+    /** Renders the search button in a `SearchForm` */
+    SearchButton,
+    /**
+     * If you're rolling your own search form, wrap the `SearchInput` and
+     * `SearchButton` in this component for consistent styling:
+     *
+     * ```tsx
+     * <form target="/search" method="get">
+     *   <SiteHeader.SearchField>
+     *     <SiteHeader.SearchInput name="q" placeholder="Find stuff" />
+     *     <SiteHeader.SearchButton />
+     *   </SiteHeader.SearchField>
+     * </form>
+     * ```
+     */
+    SearchField
   }
 )
 
+/**
+ * Renders the "City and County of San Francisco" lockup with responsive text
+ * sizes.
+ */
 function CCSFLockup() {
   return (
-    <div className="leading-[1] whitespace-nowrap lg:pl-12">
-      <div className="font-sans text-[10px] sm:text-[12px] md:text-[16px] lg:text-[14px] lg:leading-[24px]">
-        City & County of
+    <div className="flex flex-col sm:gap-4 md:gap-8 lg:gap-[10px] leading-[100%] *:whitespace-nowrap lg:pl-12">
+      <div className="font-sans font-light text-[12px] md:text-[16px] lg:text-[14px]">
+        City and County of
       </div>
-      <div className="font-slab font-bold text-[16px] sm:text-[18px] md:text-[24px] lg:text-[32px] lg:leading-[34px]">
+      <div className="font-slab font-semibold text-[16px] sm:text-[18px] md:text-[24px] lg:text-[32px]">
         San Francisco
       </div>
     </div>
@@ -330,11 +381,6 @@ function CCSFLockup() {
 }
 
 type MenuState = { open: boolean }
-
-const MenuContext = createContext<MenuState>({ open: false })
-
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 type MenuProps = Omit<ComponentProps<'details'>, 'open'> & {
   /**
@@ -413,6 +459,11 @@ type MenuButtonProps = Omit<ComponentProps<typeof MenuSummary>, 'children'> & {
   children?: ReactNode | ((state: MenuState) => ReactNode)
 }
 
+/**
+ * Renders the `<summary>` that opens and closes a `SiteHeader.Menu`. `children`
+ * may be a function that receives the menu context (`{ open: boolean }`) to
+ * render a dynamic label.
+ */
 function MenuButton({ children, ...rest }: MenuButtonProps) {
   const state = useContext(MenuContext)
   return (
@@ -422,13 +473,18 @@ function MenuButton({ children, ...rest }: MenuButtonProps) {
   )
 }
 
-function MenuToggleButton({ children, ...rest }: MenuButtonProps) {
+function MenuToggleButton({
+  children,
+  ...rest
+}: Omit<ComponentProps<typeof MenuSummary>, 'children'> & {
+  children?: ReactNode
+}) {
   return (
     <SiteHeader.MenuButton {...rest}>
       {({ open }) => {
         return (
           <>
-            {typeof children === 'function' ? children({ open }) : children}
+            {children}
             <ToggleIcon open={open} className="size-8 md:size-20" />
           </>
         )
@@ -478,10 +534,8 @@ function LanguageMenu({
   )
 }
 
-type SearchProps = ComponentProps<'form'>
-
-function SearchMenu(props: SearchProps) {
-  const form = <SearchForm {...props} />
+function SearchMenu({ children }: PropsWithChildren) {
+  const form = children || <SearchForm />
   const large = useBreakpoint('lg')
   return (
     <MenuWrapper>
@@ -497,21 +551,15 @@ function SearchMenu(props: SearchProps) {
   )
 }
 
-type SearchMenuButtonProps = {
-  /** Defaults to `strings.searchMenuLabel` */
-  'aria-label'?: string | ((open: boolean) => string)
-}
-
-function SearchMenuButton({ 'aria-label': ariaLabel }: SearchMenuButtonProps) {
+function SearchMenuButton() {
   const { open } = useContext(MenuContext)
   const strings = useContext(StringsContext)
-  const label = useMemo(() => {
-    if (typeof ariaLabel === 'function') return ariaLabel(open)
-    return ariaLabel || strings.searchMenuLabel
-  }, [ariaLabel, open, strings])
 
   return (
-    <SiteHeader.MenuButton aria-label={label} className="flex items-center">
+    <SiteHeader.MenuButton
+      aria-label={strings.searchMenuLabel}
+      className="flex items-center"
+    >
       <ToggleIcon
         aria-hidden
         className="size-[24px]"
@@ -523,19 +571,12 @@ function SearchMenuButton({ 'aria-label': ariaLabel }: SearchMenuButtonProps) {
   )
 }
 
-const StyledSearch = classed('input', {
-  base: searchInputClasses,
-  defaultProps: {
-    type: 'text'
-  }
-})
-
 function SearchInput(props: ComponentProps<typeof StyledSearch>) {
   const strings = useContext(StringsContext)
   return <StyledSearch aria-label={strings.searchInputLabel} {...props} />
 }
 
-function SearchForm(props: SearchProps) {
+function SearchForm(props: ComponentProps<'form'>) {
   return (
     <form method="get" {...props}>
       <SiteHeader.SearchField>
@@ -579,7 +620,7 @@ function MainLinksMenu({ heading, children }: MainLinksMenuProps) {
                   className={classes('size-[24px]', open && 'h-[39px]')}
                 />
                 <div
-                  className="font-bold text-[10px] leading-[1.5]"
+                  className="font-semibold text-[10px] leading-[1.5]"
                   hidden={open}
                 >
                   {heading}
@@ -607,8 +648,6 @@ function LinksMenu(props: LinksMenuProps) {
   )
 }
 
-const MobileLinksMenuIcon = classed('svg', 'text-black size-[24px] shrink-0')
-
 function MobileLinksMenu({ heading, children, name }: LinksMenuProps) {
   const id = useId()
   return (
@@ -619,9 +658,9 @@ function MobileLinksMenu({ heading, children, name }: LinksMenuProps) {
       name={name}
     >
       <summary className="cursor-pointer flex w-full justify-between items-center px-20 py-16 border-solid border-b-1 border-neutral200 group-open:border-b-0">
-        <MobileLinkHeading as="div" id={id} className="mr-auto">
+        <div id={id} className={`${largeHeadingClasses} mr-auto`}>
           {heading}
-        </MobileLinkHeading>
+        </div>
         <MobileLinksMenuIcon as={IconPlus} className="group-open:hidden" />
         <MobileLinksMenuIcon
           as={IconMinus}
@@ -632,24 +671,5 @@ function MobileLinksMenu({ heading, children, name }: LinksMenuProps) {
         {children}
       </div>
     </details>
-  )
-}
-
-function MainLink(props: ComponentProps<'a'>) {
-  const large = useBreakpoint('lg')
-  return large ? (
-    <a
-      {...props}
-      className={classes(props.className, menuButtonClasses, 'px-12 py-8')}
-    />
-  ) : (
-    <MobileLinkHeading
-      as="a"
-      {...props}
-      className={classes(
-        props.className,
-        'px-20 py-16 border-solid border-b-1 border-neutral200'
-      )}
-    />
   )
 }
