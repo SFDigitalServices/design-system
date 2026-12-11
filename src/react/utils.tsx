@@ -179,7 +179,7 @@ export function withDisplayName<T extends object>(
  */
 export function withSubcomponents<
   T extends object,
-  Sub extends Record<string, ComponentType>
+  Sub extends Record<string, object>
 >(Component: T, subcomponents: Sub, displayName?: string) {
   if (!displayName) displayName = getDisplayName(Component as ComponentType)
   return Object.assign(Component, {
@@ -190,7 +190,7 @@ export function withSubcomponents<
         withDisplayName(Sub, `${displayName}.${key}`)
       ])
     )
-  }) as WithDisplayName<T> & { displayName: string } & {
+  }) as WithDisplayName<T> & {
     [key in keyof Sub]: WithDisplayName<Sub[key]>
   }
 }
