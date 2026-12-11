@@ -1,8 +1,5 @@
 import type { TokenMap } from './types'
 
-/**
- * TODO: Move these to tokens
- */
 export default {
   xs: {
     type: 'dimension',
@@ -24,4 +21,4 @@ export default {
     type: 'dimension',
     value: '1280px'
   }
-} satisfies TokenMap
+} as const satisfies TokenMap
