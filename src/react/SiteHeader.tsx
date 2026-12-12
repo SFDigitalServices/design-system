@@ -1,15 +1,18 @@
 'use client'
 import type {
   ComponentProps,
+  ComponentPropsWithoutRef,
   ComponentType,
   PropsWithChildren,
   ReactNode
 } from 'react'
 import {
   createContext,
+  forwardRef,
   useContext,
   useEffect,
   useId,
+  useImperativeHandle,
   useRef,
   useState
 } from 'react'
@@ -226,6 +229,90 @@ function MainLink(props: ComponentProps<'a'>) {
   return <StyledMainLink large={!!large} as="a" {...props} />
 }
 
+type MenuProps = ComponentPropsWithoutRef<'details'> & {
+  /**
+   * Move focus to the first focusable element in the panel when the menu opens
+   */
+  focus?: boolean
+}
+
+/**
+ * A `<details>` element that closes when you click or move focus outside of it,
+ * or press Escape (which also returns focus to its `<summary>`). Because
+ * opening one menu moves focus or clicks outside of the others, only one of
+ * them is open at a time, so there's no need to set `name`.
+ *
+ * The `ref` is the underlying `<details>` element, so you can control the menu
+ * with the `HTMLDetailsElement` API (e.g. `ref.current.open = true`). The
+ * `open` prop is passed through to the `<details>` element and also seeds the
+ * initial state, so a menu that renders open reports `open` to its
+ * `MenuButton` right away.
+ */
+const Menu = forwardRef<HTMLDetailsElement, MenuProps>(function Menu(
+  { className, focus, open: initialOpen, onToggle, children, ...rest },
+  forwardedRef
+) {
+  const ref = useRef<HTMLDetailsElement>(null)
+  useImperativeHandle(forwardedRef, () => ref.current!)
+  const [open, setOpen] = useState(!!initialOpen)
+
+  useEffect(() => {
+    const details = ref.current
+    if (!open || !details) {
+      return
+    }
+
+    const close = () => {
+      details.open = false
+    }
+    const closeIfOutside = (event: Event) => {
+      if (!details.contains(event.target as Node)) {
+        close()
+      }
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (details.contains(document.activeElement)) {
+          details.querySelector<HTMLElement>(':scope > summary')?.focus()
+        }
+        close()
+      }
+    }
+
+    if (focus) {
+      details.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus()
+    }
+
+    // Capturing lets us see clicks that other handlers stop from bubbling.
+    // Keyboard activation of another menu's <summary> fires `click` too.
+    document.addEventListener('click', closeIfOutside, true)
+    document.addEventListener('focusin', closeIfOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('click', closeIfOutside, true)
+      document.removeEventListener('focusin', closeIfOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open, focus])
+
+  return (
+    <MenuContext.Provider value={{ open }}>
+      <details
+        {...rest}
+        open={initialOpen}
+        ref={ref}
+        className={classes('group/menu lg:relative', className)}
+        onToggle={(event) => {
+          setOpen(event.currentTarget.open)
+          onToggle?.(event)
+        }}
+      >
+        {children}
+      </details>
+    </MenuContext.Provider>
+  )
+})
+
 export const SiteHeader = withSubcomponents(
   function SiteHeader({
     citySeal,
@@ -382,79 +469,6 @@ function CCSFLockup() {
 
 type MenuState = { open: boolean }
 
-type MenuProps = Omit<ComponentProps<'details'>, 'open'> & {
-  /**
-   * Move focus to the first focusable element in the panel when the menu opens
-   */
-  focus?: boolean
-}
-
-/**
- * A `<details>` element that closes when you click or move focus outside of it,
- * or press Escape (which also returns focus to its `<summary>`). Because
- * opening one menu moves focus or clicks outside of the others, only one of
- * them is open at a time, so there's no need to set `name`.
- */
-function Menu({ className, focus, onToggle, children, ...rest }: MenuProps) {
-  const ref = useRef<HTMLDetailsElement>(null)
-  const [open, setOpen] = useState(false)
-
-  useEffect(() => {
-    const details = ref.current
-    if (!open || !details) {
-      return
-    }
-
-    const close = () => {
-      details.open = false
-    }
-    const closeIfOutside = (event: Event) => {
-      if (!details.contains(event.target as Node)) {
-        close()
-      }
-    }
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        if (details.contains(document.activeElement)) {
-          details.querySelector<HTMLElement>(':scope > summary')?.focus()
-        }
-        close()
-      }
-    }
-
-    if (focus) {
-      details.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus()
-    }
-
-    // Capturing lets us see clicks that other handlers stop from bubbling.
-    // Keyboard activation of another menu's <summary> fires `click` too.
-    document.addEventListener('click', closeIfOutside, true)
-    document.addEventListener('focusin', closeIfOutside)
-    document.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.removeEventListener('click', closeIfOutside, true)
-      document.removeEventListener('focusin', closeIfOutside)
-      document.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [open, focus])
-
-  return (
-    <MenuContext.Provider value={{ open }}>
-      <details
-        {...rest}
-        ref={ref}
-        className={classes('group/menu lg:relative', className)}
-        onToggle={(event) => {
-          setOpen(event.currentTarget.open)
-          onToggle?.(event)
-        }}
-      >
-        {children}
-      </details>
-    </MenuContext.Provider>
-  )
-}
-
 type MenuButtonProps = Omit<ComponentProps<typeof MenuSummary>, 'children'> & {
   children?: ReactNode | ((state: MenuState) => ReactNode)
 }
@@ -500,6 +514,11 @@ type ToggleIconProps = SVGProps & {
   iconClosed?: ComponentType<SVGProps>
 }
 
+/**
+ * An icon with component that switches between Icon* classes depending on its
+ * `open` prop. The default icons are up and down chevrons; override them with
+ * the `iconOpen` and `iconClosed` component props.
+ */
 function ToggleIcon({ open, iconOpen, iconClosed, ...rest }: ToggleIconProps) {
   const Icon = open ? iconOpen || IconChevronUp : iconClosed || IconChevronDown
   return <Icon {...rest} />

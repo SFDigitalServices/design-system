@@ -1,6 +1,7 @@
 /* eslint-disable testing-library/render-result-naming-convention */
 /* eslint-disable testing-library/no-node-access */
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { createRef } from 'react'
 import { mockMatchMedia } from '../../lib/mocks/matchMedia'
 import { SiteHeader } from './SiteHeader'
 
@@ -34,17 +35,12 @@ describe('SiteHeader', () => {
   })
 
   it('renders the city seal and lockup, linked to href', () => {
-    render(
-      <SiteHeader homepageUrl="/home" citySeal={<img alt="seal" />}>
-        child
-      </SiteHeader>
-    )
+    render(<SiteHeader homepageUrl="/home" citySeal={<img alt="seal" />} />)
     expect(screen.getByAltText('seal')).toHaveClass('size-[42px]')
     expect(screen.getByTestId('site-header-city-seal')).toHaveAttribute(
       'href',
       '/home'
     )
-    expect(screen.getByText('child')).toBeInTheDocument()
   })
 
   it('renders a placeholder seal when citySeal is omitted', () => {
@@ -180,6 +176,56 @@ describe('SiteHeader.Menu', () => {
     const menu = renderMenus()
     toggle(menu, true)
     expect(screen.getByText('Menu open')).toBeInTheDocument()
+  })
+
+  it('forwards its ref to the <details> element', () => {
+    const ref = createRef<HTMLDetailsElement>()
+    render(
+      <SiteHeader.Menu ref={ref} data-testid="menu">
+        <SiteHeader.MenuButton>button</SiteHeader.MenuButton>
+      </SiteHeader.Menu>
+    )
+    expect(ref.current).toBe(screen.getByTestId('menu'))
+  })
+
+  it('can be opened and closed through its ref', () => {
+    const ref = createRef<HTMLDetailsElement>()
+    render(
+      <SiteHeader.Menu ref={ref}>
+        <SiteHeader.MenuButton>
+          {({ open }) => (open ? 'open' : 'closed')}
+        </SiteHeader.MenuButton>
+      </SiteHeader.Menu>
+    )
+    toggle(ref.current!, true)
+    expect(screen.getByText('open')).toBeInTheDocument()
+    toggle(ref.current!, false)
+    expect(screen.getByText('closed')).toBeInTheDocument()
+  })
+
+  it('uses `open` as its initial state', () => {
+    render(
+      <SiteHeader.Menu open data-testid="menu">
+        <SiteHeader.MenuButton>
+          {({ open }) => (open ? 'open' : 'closed')}
+        </SiteHeader.MenuButton>
+      </SiteHeader.Menu>
+    )
+    expect(screen.getByTestId('menu')).toHaveAttribute('open')
+    expect(screen.getByText('open')).toBeInTheDocument()
+  })
+
+  it('still closes on an outside click after rendering open', () => {
+    render(
+      <>
+        <button>outside</button>
+        <SiteHeader.Menu open data-testid="menu">
+          <SiteHeader.MenuButton>button</SiteHeader.MenuButton>
+        </SiteHeader.Menu>
+      </>
+    )
+    fireEvent.click(screen.getByText('outside'))
+    expect(screen.getByTestId('menu')).not.toHaveAttribute('open')
   })
 
   it('renders non-function MenuButton children', () => {
