@@ -1,6 +1,7 @@
 import { createClassed } from '@tw-classed/react'
 import type {
   ComponentPropsWithoutRef,
+  ComponentType,
   ElementRef,
   ElementType,
   ReactElement
@@ -129,6 +130,8 @@ export function withFixedProps<
   )
 }
 
+type WithDisplayName<T extends object> = T & { displayName: string }
+
 /**
  * Set the `displayName` of a React component and return it. This is
  * particularly important for components created with {@link classed} because
@@ -146,6 +149,46 @@ export function withFixedProps<
 export function withDisplayName<T extends object>(
   Component: T,
   displayName: string
-) {
+): WithDisplayName<T> {
   return Object.assign(Component, { displayName })
+}
+
+/**
+ * Assign component properties using a mapping of subcomponents, and give each a
+ * `displayName` in the form `Parent.Child` where `Parent` is the name of the
+ * provided component (either provided or determined by {@link getDisplayName})
+ * and `Child` is _always_ the name of the subcomponent property. This makes it
+ * easy to create compound components with {@link classed}, e.g.
+ *
+ * ```tsx
+ * export const Figure = withSubcomponents(
+ *   classed('figure', '...'),
+ *   {
+ *     Caption: classed('figcaption', '...')
+ *   },
+ *   'Figure'
+ * )
+ * // used like so:
+ * const figure = (
+ *   <Figure>
+ *     <img src="cool.png" />
+ *     <Figure.Caption>so cool</Figure.Caption>
+ *   </Figure>
+ * )
+ * ```
+ */
+export function withSubcomponents<
+  T extends object,
+  Sub extends Record<string, object>
+>(Component: T, subcomponents: Sub, displayName?: string) {
+  if (!displayName) displayName = getDisplayName(Component as ComponentType)
+  return Object.assign(Component, {
+    displayName,
+    ...Object.fromEntries(
+      Object.entries(subcomponents).map(([key, Sub]) => [
+        key,
+        withDisplayName(Sub, `${displayName}.${key}`)
+      ])
+    )
+  }) as WithDisplayName<T> & Sub
 }
