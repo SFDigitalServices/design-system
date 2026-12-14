@@ -146,10 +146,13 @@ export const LanguageMenu: SiteHeaderStory = {
     languages: true
   },
   argTypes: disableArgTypes('languages'),
-  async play({ canvas, userEvent }) {
-    const menuButton = canvas.getByLabelText('language selector')
-    expect(menuButton).toBeInTheDocument()
-    await userEvent.click(menuButton)
+  async play({ canvas, canvasElement, userEvent }) {
+    const menu = canvas.getByLabelText('Language')
+    expect(menu).toBeInTheDocument()
+    const summary = within(menu).getByText('English', { selector: 'summary' })
+    await userEvent.click(summary)
+    const root = within(canvasElement.ownerDocument.body)
+    expect(root.getByRole('link', { name: 'Español' })).toBeVisible()
   }
 }
 
@@ -228,7 +231,9 @@ export const MobileSearch: SiteHeaderStory = {
   argTypes: disableArgTypes('search'),
   globals: MOBILE_VIEWPORT,
   async play({ canvas, canvasElement, step, userEvent }) {
-    const menuButton = canvas.getByLabelText('Open search')
+    const menuButton = canvas.getByLabelText('Search menu', {
+      selector: 'summary'
+    })
     expect(menuButton).toBeVisible()
     await step('Open search menu', async () => {
       await userEvent.click(menuButton)
@@ -285,7 +290,7 @@ export const MobileLinksMenu: SiteHeaderStory = {
 
 function Languages() {
   return (
-    <SiteHeader.LanguageMenu>
+    <SiteHeader.LanguageMenu aria-label="Language">
       <SiteHeader.MenuLink href="#" lang="en" hrefLang="en">
         English
       </SiteHeader.MenuLink>

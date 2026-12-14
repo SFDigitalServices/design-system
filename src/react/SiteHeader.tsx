@@ -61,7 +61,7 @@ export type SiteHeaderStrings = {
 
 export const DEFAULT_SITE_HEADER_STRINGS: SiteHeaderStrings = {
   searchButtonLabel: 'Search',
-  searchInputLabel: 'Search',
+  searchInputLabel: 'Enter search terms',
   searchInputPlaceholder: '',
   searchMenuLabel: 'Search menu',
   linksMenuText: 'Menu',
