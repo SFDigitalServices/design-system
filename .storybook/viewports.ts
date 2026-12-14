@@ -20,7 +20,7 @@ export const viewports: ViewportMap = {
         type: breakpointTypes[breakpoint] ?? 'other',
         styles: {
           width,
-          height: 'auto'
+          height: '100%'
         }
       } as Viewport
     ])
