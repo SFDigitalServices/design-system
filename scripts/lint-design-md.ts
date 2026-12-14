@@ -23,7 +23,10 @@ async function main() {
   const { lint } = await import('@google/design.md/linter')
   const { findings } = lint(readFileSync(FILE, 'utf8'))
   const kept = findings.filter(
-    (f) => f.rule !== 'orphaned-tokens' || (f.path && semanticPaths.has(f.path))
+    (f) =>
+      (f.rule !== 'orphaned-tokens' || (f.path && semanticPaths.has(f.path))) &&
+      // WCAG SC 1.4.3 exempts text in inactive (disabled) UI components.
+      !(f.rule === 'contrast-ratio' && f.path?.endsWith('-disabled'))
   )
 
   const count = (severity: string) =>
