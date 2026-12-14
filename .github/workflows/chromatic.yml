@@ -17,6 +17,8 @@ on:
       - 'stories/**'
       - 'tailwind.*'
       - 'vitest.*'
+      # this file
+      - '.github/workflows/chromatic.yml'
 
 permissions:
   contents: read
