@@ -4,7 +4,7 @@ const config: StorybookConfig = {
   core: {
     disableTelemetry: true
   },
-  stories: ['../stories/**/*.mdx', '../stories/**/*.stories.*'],
+  framework: '@storybook/react-vite',
   addons: [
     '@chromatic-com/storybook',
     '@storybook/addon-vitest',
@@ -14,7 +14,8 @@ const config: StorybookConfig = {
     '@storybook/addon-mcp',
     'storybook-addon-tag-badges'
   ],
-  framework: '@storybook/react-vite'
+  stories: ['../stories/**/*.mdx', '../stories/**/*.stories.*'],
+  staticDirs: ['./assets']
 }
 
 export default config

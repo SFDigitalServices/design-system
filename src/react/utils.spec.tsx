@@ -6,7 +6,8 @@ import {
   classify,
   withDefaultProps,
   withDisplayName,
-  withFixedProps
+  withFixedProps,
+  withSubcomponents
 } from './utils'
 
 const H1 = classed('h1', 'foo bar', 'baz')
@@ -205,5 +206,42 @@ describe('withFixedProps()', () => {
       const UncoolButton = withFixedProps(Button, { cool: false }, 'Uncool')
       expect(UncoolButton).toHaveDisplayName('Uncool')
     })
+  })
+})
+
+describe('withSubcomponents()', () => {
+  it('sets displayName on all subcomponents', () => {
+    const Component = withSubcomponents(
+      function () {
+        return <>foo</>
+      },
+      {
+        Bar: function $Bar() {
+          return <>bar</>
+        },
+        Baz: () => <>baz</>
+      },
+      'Foo'
+    )
+    expect(Component).toHaveDisplayName('Foo')
+    expect(Component.Bar).toHaveDisplayName('Foo.Bar')
+    expect(Component.Baz).toHaveDisplayName('Foo.Baz')
+  })
+
+  it('gets the displayName if none is provided', () => {
+    const Component = withSubcomponents(
+      function Foo() {
+        return <>foo</>
+      },
+      {
+        Bar: function $Bar() {
+          return <>bar</>
+        },
+        Baz: () => <>baz</>
+      }
+    )
+    expect(Component).toHaveDisplayName('Foo')
+    expect(Component.Bar).toHaveDisplayName('Foo.Bar')
+    expect(Component.Baz).toHaveDisplayName('Foo.Baz')
   })
 })

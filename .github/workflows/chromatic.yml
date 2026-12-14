@@ -17,6 +17,8 @@ on:
       - 'stories/**'
       - 'tailwind.*'
       - 'vitest.*'
+      # this file
+      - '.github/workflows/chromatic.yml'
 
 permissions:
   contents: read
@@ -38,4 +40,4 @@ jobs:
       - uses: chromaui/action@latest
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
-          token: ${{ secrets.GITHUB_TOKEN }}
+          exitOnceUploaded: true

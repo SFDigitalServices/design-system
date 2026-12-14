@@ -6,6 +6,14 @@
 
 @layer base {
   body {
-    @apply bg-white;
+    @apply bg-white relative h-full;
+  }
+
+  input::placeholder {
+    @apply text-neutral600;
+  }
+
+  :focus-visible {
+    @apply rounded-4 outline-focus;
   }
 }

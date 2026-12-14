@@ -1,6 +1,6 @@
 import { IconArrowRight } from '../icons'
 import { TEXT_CLASSES } from '../Text'
-import { classed, withDisplayName } from '../utils'
+import { classed, withSubcomponents } from '../utils'
 import { LINK_COLOR_CLASSES } from './shared'
 import type { TileProps } from './Tile'
 import { Tile } from './Tile'
@@ -34,7 +34,7 @@ function Icon() {
   )
 }
 
-export const QuickLink = Object.assign(
+export const QuickLink = withSubcomponents(
   function QuickLink(props: QuickLinkProps) {
     const { heading, description, ...rest } = props
     return (
@@ -52,7 +52,8 @@ export const QuickLink = Object.assign(
     )
   },
   {
-    Icon: withDisplayName(Icon, 'QuickLink.Icon'),
-    Heading: withDisplayName(Heading, 'QuickLink.Heading')
-  }
+    Icon,
+    Heading
+  },
+  'QuickLink'
 )

@@ -1,11 +1,11 @@
-import type { ElementType } from 'react'
+import type { ComponentType } from 'react'
 
 /**
  * Get the default display name of a React component or HTML element name. HTML
  * element names are converted to PascalCase with {@link pascalCaseWord} for
  * consistency.
  */
-export function getDisplayName(Component: ElementType) {
+export function getDisplayName(Component: ComponentType | string) {
   return typeof Component === 'string'
     ? pascalCaseWord(Component)
     : Component.displayName || Component.name || 'UnknownComponent'
