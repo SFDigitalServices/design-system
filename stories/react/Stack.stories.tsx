@@ -19,10 +19,12 @@ const meta: Meta<StackArgs> = {
     }
   },
   parameters: {
-    modes: {
-      mobile: ALL_MODES.mobile,
-      tablet: ALL_MODES.tablet,
-      desktop: ALL_MODES.desktop
+    chromatic: {
+      modes: {
+        mobile: ALL_MODES.mobile,
+        tablet: ALL_MODES.tablet,
+        desktop: ALL_MODES.desktop
+      }
     }
   },
   render() {
