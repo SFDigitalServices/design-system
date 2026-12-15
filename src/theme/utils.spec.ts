@@ -5,6 +5,7 @@ describe('px()', () => {
     expect(px(80)).toBe('80px')
     expect(px(0)).toBe('0')
     expect(px('1rem')).toBe('1rem')
+    expect(px('12px')).toBe('12px')
   })
 })
 
