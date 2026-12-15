@@ -4,9 +4,10 @@
 
 ## Overview
 
-The `@sfgov/design-system` npm provides React components, design tokens, and a
-Tailwind preset for City and County of San Francisco websites. See the [README]
-for more information about the React components and Tailwind configuration.
+The `@sfgov/design-system` npm package provides React components, design tokens,
+and a Tailwind preset for City and County of San Francisco websites. See the
+[package] for more information about the React components and Tailwind
+configuration.
 
 ## Colors
 
@@ -55,10 +56,10 @@ Use `grid-column` styles to set column spans for individual grid elements.
 
 Import the React components from `@sfgov/design-system/react`. Our components
 use Tailwind classes, so you'll need to use Tailwind with our preset to generate
-the required CSS. See the [README] for more information.
+the required CSS. See the [package] for more information.
 
 All of our components are polymorphic and can render other elements (or
 components) with the `as` prop. See the [tw-classed docs] for more information.
 
+[package]: https://www.npmjs.com/package/@sfgov/design-system
 [tw-classed docs]: https://tw-classed.vercel.app/docs/api
-[README]: ./README.md
