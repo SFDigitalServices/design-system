@@ -1,21 +1,13 @@
 #!/usr/bin/env -S npx tsx
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { colors as semanticColors } from '../src/tokens/semantic'
+import { colorPrimitiveTokens } from '../src/tokens/semantic'
 
 const FILE = resolve(__dirname, '../DESIGN.md')
 
-function flatten(obj: object, prefix = ''): string[] {
-  return Object.entries(obj).flatMap(([key, value]) =>
-    typeof value === 'string'
-      ? [`${prefix}${key}`]
-      : flatten(value, `${prefix}${key}.`)
-  )
-}
-
-// Primitives are expected to be mostly unreferenced; only semantic tokens should be used.
-const semanticPaths = new Set(
-  flatten(semanticColors).map((path) => `colors.${path}`)
+// The full palette is exposed on purpose, so unreferenced primitives aren't orphans.
+const primitivePaths = new Set(
+  Object.keys(colorPrimitiveTokens).map((name) => `colors.${name}`)
 )
 
 async function main() {
@@ -24,7 +16,7 @@ async function main() {
   const { findings } = lint(readFileSync(FILE, 'utf8'))
   const kept = findings.filter(
     (f) =>
-      !(f.rule === 'orphaned-tokens' && f.path && semanticPaths.has(f.path)) &&
+      !(f.rule === 'orphaned-tokens' && f.path && primitivePaths.has(f.path)) &&
       // WCAG SC 1.4.3 exempts text in inactive (disabled) UI components.
       !(f.rule === 'contrast-ratio' && f.path?.endsWith('-disabled'))
   )

@@ -18,7 +18,7 @@ function flattenColors(node: Tree, prefix = ''): Record<string, string> {
   )
 }
 
-const colorPrimitiveTokens = Object.fromEntries(
+export const colorPrimitiveTokens = Object.fromEntries(
   Object.entries(flattenColors(colorPrimitives)).filter(
     ([k]) => !/(external|source)/.test(k)
   )
