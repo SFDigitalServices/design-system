@@ -2,7 +2,7 @@ import { Container, HeadingXl, PageHeader } from '#src/react'
 import { Stack } from '#src/react/Stack'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
-import { MockSiteHeader } from '../helpers'
+import { ALL_MODES, MockSiteHeader } from '../helpers'
 
 type StackArgs = {
   children?: ReactNode
@@ -16,6 +16,13 @@ const meta: Meta<StackArgs> = {
       table: {
         disable: true
       }
+    }
+  },
+  parameters: {
+    modes: {
+      mobile: ALL_MODES.mobile,
+      tablet: ALL_MODES.tablet,
+      desktop: ALL_MODES.desktop
     }
   },
   render() {
