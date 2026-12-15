@@ -68,7 +68,7 @@ export const WithSiteHeader: StackStory = {
   ]
 }
 
-export const WithMarginsAndPadding: StackStory = {
+export const WithMargins: StackStory = {
   render() {
     return (
       <Stack className="*:my-0">
