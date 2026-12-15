@@ -25,6 +25,21 @@ export const colorPrimitiveTokens = Object.fromEntries(
 )
 
 /**
+ * Generate a theme ("brand")'s semantic tokens from a theme name and primary
+ * and secondary values.
+ */
+function theme(name: string, primary: string, secondary: string) {
+  return {
+    primary,
+    secondary,
+    accent: `{colors.themes.${name}.primary}`,
+    'accent-secondary': `{colors.themes.${name}.secondary}`,
+    'calendar-primary': `{colors.themes.${name}.primary}`,
+    'calendar-accent': `{colors.themes.${name}.secondary}`
+  }
+}
+
+/**
  * Draft semantic layer, seeded from Button, Link and the `outline-focus` utility.
  * Values are DESIGN.md references into the primitive tokens in ./colors.
  * Not exported from ./index until the names have survived review.
@@ -52,6 +67,16 @@ export const colors = {
   },
   focus: {
     ring: '{colors.primary-500}'
+  },
+  // Mirrors the [data-theme] selectors in src/css/colors.css
+  themes: {
+    blue: theme('blue', '{colors.primary-600}', '{colors.primary-50}'),
+    teal: theme('teal', '{colors.secondary-600}', '{colors.secondary-50}'),
+    orange: theme('orange', '{colors.accent-600}', '{colors.accent-50}'),
+    green: theme('green', '{colors.green-dark}', '{colors.green-light}'),
+    pink: theme('pink', '{colors.pink-dark}', '{colors.pink-light}'),
+    brown: theme('brown', '{colors.brown-dark}', '{colors.brown-light}'),
+    red: theme('red', '{colors.red-dark}', '{colors.red-light}')
   },
   ...colorPrimitiveTokens
 }
