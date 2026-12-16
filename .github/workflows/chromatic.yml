@@ -11,6 +11,7 @@ on:
       - '.storybook/**'
       - '*.json'
       - 'CHANGELOG.md'
+      - 'DESIGN.md'
       - 'postcss.config.*'
       - 'README.md'
       - 'src/**'
@@ -38,4 +39,3 @@ jobs:
       - uses: chromaui/action@latest
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
-          token: ${{ secrets.GITHUB_TOKEN }}
