@@ -472,6 +472,31 @@ var(--typography-body)`.
     --typography-display-xxxl: 600 46px/56px var(--font-slab);
   }
 }
+
+:root {
+  --button-primary-background-color: var(--color-action-primary);
+  --button-primary-text-color: var(--color-action-on-primary);
+  --button-primary-font: var(--typography-label-xs);
+  --button-primary-rounded: var(--rounded-sm);
+  --button-primary-hover-background-color: var(--color-action-primary-hover);
+  --button-primary-hover-text-color: var(--color-action-on-primary);
+  --button-secondary-background-color: var(--color-action-secondary);
+  --button-secondary-text-color: var(--color-action-on-secondary);
+  --button-secondary-font: var(--typography-label-xs);
+  --button-secondary-rounded: var(--rounded-sm);
+  --button-secondary-hover-background-color: var(--color-action-secondary-hover);
+  --button-secondary-hover-text-color: var(--color-action-on-secondary-hover);
+  --button-tertiary-background-color: var(--color-white);
+  --button-tertiary-text-color: var(--color-action-outline);
+  --button-tertiary-font: var(--typography-label-xs);
+  --button-tertiary-rounded: var(--rounded-sm);
+  --button-tertiary-hover-background-color: var(--color-action-outline-hover-surface);
+  --button-tertiary-hover-text-color: var(--color-action-outline-hover);
+  --button-disabled-background-color: var(--color-action-disabled);
+  --button-disabled-text-color: var(--color-action-on-disabled);
+  --link-text-color: var(--color-link-default);
+  --link-hover-text-color: var(--color-link-hover);
+}
 ```
 
 ## Colors

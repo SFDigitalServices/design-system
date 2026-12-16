@@ -107,6 +107,7 @@ function typographyCSS() {
 
 const cssVarPrefixes: Record<string, string> = {
   colors: 'color',
+  typography: 'typography',
   spacing: 'spacing',
   rounded: 'rounded'
 }
@@ -140,6 +141,34 @@ function referenceValues() {
   return refs
 }
 
+const kebab = (name: string) =>
+  name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)
+
+function cssValue(value: string) {
+  const match = value.match(/^\{(\w+)\.(.+)\}$/)
+  if (!match) return value
+  if (!(match[1] in cssVarPrefixes)) {
+    throw new Error(`No custom property prefix for reference: ${value}`)
+  }
+  return `var(--${cssVarName(match[1], match[2])})`
+}
+
+// Typography tokens are `font` shorthands, so name their properties after `font`.
+const cssPropNames: Record<string, string> = { typography: 'font' }
+
+// The css-vars exporter has no component output, so emit them here.
+function componentsCSS() {
+  const lines = Object.entries(components).flatMap(([component, props]) =>
+    Object.entries(props).map(
+      ([prop, value]) =>
+        `  --${component}-${cssPropNames[prop] ?? kebab(prop)}: ${cssValue(
+          value
+        )};`
+    )
+  )
+  return `:root {\n${lines.join('\n')}\n}`
+}
+
 async function tokensCSS() {
   // The package is ESM-only, so it must be loaded with a dynamic import.
   const { lint, CssVarsEmitterHandler, serializeCssVars } = await import(
@@ -159,7 +188,11 @@ async function tokensCSS() {
     ...decl,
     value: refs.get(decl.name) ?? decl.value
   }))
-  return `${serializeCssVars(declarations).trimEnd()}\n\n${typographyCSS()}`
+  return [
+    serializeCssVars(declarations).trimEnd(),
+    typographyCSS(),
+    componentsCSS()
+  ].join('\n\n')
 }
 
 async function transformCSS(css: string) {
