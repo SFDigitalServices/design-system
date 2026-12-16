@@ -91,9 +91,11 @@ export const spacing = {
 }
 
 export const rounded = {
+  none: '0',
   sm: '4px',
   md: '8px',
-  lg: '16px'
+  lg: '16px',
+  full: '100%'
 }
 
 const sans = 'Roboto Flex'

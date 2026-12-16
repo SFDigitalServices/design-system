@@ -245,9 +245,11 @@ typography:
       fontWeight: 600
       lineHeight: 56px
 rounded:
+  none: "0"
   sm: 4px
   md: 8px
   lg: 16px
+  full: 100%
 spacing:
   xxs: 4px
   xs: 12px
@@ -438,6 +440,7 @@ var(--typography-body)`.
   --rounded-sm: 4px;
   --rounded-md: 8px;
   --rounded-lg: 16px;
+  --rounded-full: 100%;
 }
 
 :root {
