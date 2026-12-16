@@ -22,56 +22,13 @@ colors:
     hover: "{colors.primary-700}"
   focus:
     ring: "{colors.primary-500}"
-  themes:
-    blue:
-      primary: "{colors.primary-600}"
-      secondary: "{colors.primary-50}"
-      accent: "{colors.themes.blue.primary}"
-      accent-secondary: "{colors.themes.blue.secondary}"
-      calendar-primary: "{colors.themes.blue.primary}"
-      calendar-accent: "{colors.themes.blue.secondary}"
-    teal:
-      primary: "{colors.secondary-600}"
-      secondary: "{colors.secondary-50}"
-      accent: "{colors.themes.teal.primary}"
-      accent-secondary: "{colors.themes.teal.secondary}"
-      calendar-primary: "{colors.themes.teal.primary}"
-      calendar-accent: "{colors.themes.teal.secondary}"
-    orange:
-      primary: "{colors.accent-600}"
-      secondary: "{colors.accent-50}"
-      accent: "{colors.themes.orange.primary}"
-      accent-secondary: "{colors.themes.orange.secondary}"
-      calendar-primary: "{colors.themes.orange.primary}"
-      calendar-accent: "{colors.themes.orange.secondary}"
-    green:
-      primary: "{colors.green-dark}"
-      secondary: "{colors.green-light}"
-      accent: "{colors.themes.green.primary}"
-      accent-secondary: "{colors.themes.green.secondary}"
-      calendar-primary: "{colors.themes.green.primary}"
-      calendar-accent: "{colors.themes.green.secondary}"
-    pink:
-      primary: "{colors.pink-dark}"
-      secondary: "{colors.pink-light}"
-      accent: "{colors.themes.pink.primary}"
-      accent-secondary: "{colors.themes.pink.secondary}"
-      calendar-primary: "{colors.themes.pink.primary}"
-      calendar-accent: "{colors.themes.pink.secondary}"
-    brown:
-      primary: "{colors.brown-dark}"
-      secondary: "{colors.brown-light}"
-      accent: "{colors.themes.brown.primary}"
-      accent-secondary: "{colors.themes.brown.secondary}"
-      calendar-primary: "{colors.themes.brown.primary}"
-      calendar-accent: "{colors.themes.brown.secondary}"
-    red:
-      primary: "{colors.red-dark}"
-      secondary: "{colors.red-light}"
-      accent: "{colors.themes.red.primary}"
-      accent-secondary: "{colors.themes.red.secondary}"
-      calendar-primary: "{colors.themes.red.primary}"
-      calendar-accent: "{colors.themes.red.secondary}"
+  theme:
+    primary: "{colors.primary-600}"
+    secondary: "{colors.primary-50}"
+    accent: "{colors.accent-500}"
+    accent-secondary: "{colors.accent-50}"
+    calendar-primary: "{colors.secondary-600}"
+    calendar-accent: "{colors.secondary-100}"
   primary-10: "#F3F8FE"
   primary-50: "#e9f1fe"
   primary-100: "#dfebfd"
@@ -350,6 +307,28 @@ primitives:
 - `action.*`: button fills, hover states and their foreground colors
 - `link.*`: inline link colors
 - `focus.ring`: the focus outline color
+- `theme.*`: brand colors that change with the active brand theme
+
+### Brand themes
+
+The `theme.*` tokens are the defaults. Setting `data-theme` on an ancestor
+element switches them to a brand's colors, using the CSS custom properties in
+`@sfgov/design-system/css/colors.css`. Within a brand theme, `theme.accent` and
+`theme.calendar-primary` follow `theme.primary`, and `theme.accent-secondary`
+and `theme.calendar-accent` follow `theme.secondary`.
+
+| `data-theme` | `theme.primary` | `theme.secondary` |
+| --- | --- | --- |
+| `blue` | `primary-600` (#1b519e) | `primary-50` (#e9f1fe) |
+| `teal` | `secondary-600` (#00646c) | `secondary-50` (#E6F4F5) |
+| `orange` | `accent-600` (#942a00) | `accent-50` (#FEEDE3) |
+| `green` | `green-dark` (#357430) | `green-light` (#E6F0DE) |
+| `pink` | `pink-dark` (#9E4273) | `pink-light` (#F6EBF1) |
+| `brown` | `brown-dark` (#564138) | `brown-light` (#EFE9E6) |
+| `red` | `red-dark` (#8F0015) | `red-light` (#FFEBEE) |
+
+Use the `theme-*` Tailwind colors (for example, `bg-theme-primary`) only for
+elements that should follow the brand. Use other tokens for everything else.
 
 ## Typography
 

@@ -6,6 +6,8 @@ import tailwindcss from 'tailwindcss'
 import { stringify } from 'yaml'
 import tailwindPreset from '../src/tailwind-preset'
 import {
+  brandThemes,
+  colorPrimitiveTokens,
   colors,
   components,
   rounded,
@@ -32,6 +34,18 @@ function frontMatter() {
     }).trimEnd() +
     '\n---'
   )
+}
+
+function brandThemesTable() {
+  const cell = (name: string) => `\`${name}\` (${colorPrimitiveTokens[name]})`
+  return [
+    '| `data-theme` | `theme.primary` | `theme.secondary` |',
+    '| --- | --- | --- |',
+    ...Object.entries(brandThemes).map(
+      ([name, [primary, secondary]]) =>
+        `| \`${name}\` | ${cell(primary)} | ${cell(secondary)} |`
+    )
+  ].join('\n')
 }
 
 async function transformCSS(css: string) {
@@ -61,6 +75,7 @@ async function gridCSS() {
 async function main() {
   const output = readFileSync(TEMPLATE, 'utf8')
     .replace('{{frontmatter}}', frontMatter)
+    .replace('{{brand-themes.table}}', brandThemesTable)
     .replace('{{container.css}}', await containerCSS())
     .replace('{{grid.css}}', await gridCSS())
 

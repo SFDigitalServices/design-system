@@ -24,20 +24,17 @@ export const colorPrimitiveTokens = Object.fromEntries(
   )
 )
 
-/**
- * Generate a theme ("brand")'s semantic tokens from a theme name and primary
- * and secondary values.
- */
-function theme(name: string, primary: string, secondary: string) {
-  return {
-    primary,
-    secondary,
-    accent: `{colors.themes.${name}.primary}`,
-    'accent-secondary': `{colors.themes.${name}.secondary}`,
-    'calendar-primary': `{colors.themes.${name}.primary}`,
-    'calendar-accent': `{colors.themes.${name}.secondary}`
-  }
-}
+// Brand values set by [data-theme] in src/css/colors.css, as [primary, secondary] primitives.
+// These are modes of `colors.theme`, so they're documented in prose rather than as tokens.
+export const brandThemes = {
+  blue: ['primary-600', 'primary-50'],
+  teal: ['secondary-600', 'secondary-50'],
+  orange: ['accent-600', 'accent-50'],
+  green: ['green-dark', 'green-light'],
+  pink: ['pink-dark', 'pink-light'],
+  brown: ['brown-dark', 'brown-light'],
+  red: ['red-dark', 'red-light']
+} as const
 
 /**
  * Draft semantic layer, seeded from Button, Link and the `outline-focus` utility.
@@ -68,15 +65,14 @@ export const colors = {
   focus: {
     ring: '{colors.primary-500}'
   },
-  // Mirrors the [data-theme] selectors in src/css/colors.css
-  themes: {
-    blue: theme('blue', '{colors.primary-600}', '{colors.primary-50}'),
-    teal: theme('teal', '{colors.secondary-600}', '{colors.secondary-50}'),
-    orange: theme('orange', '{colors.accent-600}', '{colors.accent-50}'),
-    green: theme('green', '{colors.green-dark}', '{colors.green-light}'),
-    pink: theme('pink', '{colors.pink-dark}', '{colors.pink-light}'),
-    brown: theme('brown', '{colors.brown-dark}', '{colors.brown-light}'),
-    red: theme('red', '{colors.red-dark}', '{colors.red-light}')
+  // Fallbacks of the `theme-*` colors in src/theme/colors.ts, used outside any [data-theme].
+  theme: {
+    primary: '{colors.primary-600}',
+    secondary: '{colors.primary-50}',
+    accent: '{colors.accent-500}',
+    'accent-secondary': '{colors.accent-50}',
+    'calendar-primary': '{colors.secondary-600}',
+    'calendar-accent': '{colors.secondary-100}'
   },
   ...colorPrimitiveTokens
 }

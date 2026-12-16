@@ -19,6 +19,20 @@ primitives:
 - `action.*`: button fills, hover states and their foreground colors
 - `link.*`: inline link colors
 - `focus.ring`: the focus outline color
+- `theme.*`: brand colors that change with the active brand theme
+
+### Brand themes
+
+The `theme.*` tokens are the defaults. Setting the `data-theme` attribute on an
+element switches to a brand's colors, using the CSS custom properties in
+`@sfgov/design-system/css/colors.css`. Within a brand theme, `theme.accent` and
+`theme.calendar-primary` follow `theme.primary`, and `theme.accent-secondary`
+and `theme.calendar-accent` follow `theme.secondary`.
+
+{{brand-themes.table}}
+
+Use the `theme-*` Tailwind colors (for example, `bg-theme-primary`) only for
+elements that should follow the brand. Use other tokens for everything else.
 
 ## Typography
 
