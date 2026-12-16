@@ -3,6 +3,8 @@ version: alpha
 name: sf.gov design system
 description: Design tokens and guidance for the City and County of San Francisco
 colors:
+  surface: "{colors.white}"
+  on-surface: "{colors.black}"
   primary: "{colors.primary-500}"
   action:
     primary: "{colors.primary-500}"
@@ -402,6 +404,8 @@ var(--typography-body)`.
   --color-brown-light: #efe9e6;
   --color-red-dark: #8f0015;
   --color-red-light: #ffebee;
+  --color-surface: var(--color-white);
+  --color-on-surface: var(--color-black);
   --color-primary: var(--color-primary-500);
   --color-action-primary: var(--color-primary-500);
   --color-action-primary-hover: var(--color-primary-800);

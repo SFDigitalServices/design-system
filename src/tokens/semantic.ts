@@ -42,6 +42,8 @@ export const brandThemes = {
  * Not exported from ./index until the names have survived review.
  */
 export const colors = {
+  surface: '{colors.white}',
+  'on-surface': '{colors.black}',
   // Brand primary; Button, Link and focus all use primary-500.
   primary: '{colors.primary-500}',
   action: {
