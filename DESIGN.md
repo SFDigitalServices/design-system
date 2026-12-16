@@ -297,6 +297,179 @@ and a Tailwind preset for City and County of San Francisco websites. See the
 [package] for more information about the React components and Tailwind
 configuration.
 
+### CSS custom properties
+
+All of the design tokens are available as CSS custom properties ("variables").
+Typography tokens are `font` shorthands, so apply them with `font:
+var(--typography-body)`.
+
+```css
+:root {
+  --color-primary-10: #f3f8fe;
+  --color-primary-50: #e9f1fe;
+  --color-primary-100: #dfebfd;
+  --color-primary-200: #afccf7;
+  --color-primary-300: #83aceb;
+  --color-primary-400: #5a8dd9;
+  --color-primary-500: #2a60af;
+  --color-primary-600: #1b519e;
+  --color-primary-700: #043578;
+  --color-primary-800: #001d4e;
+  --color-primary-900: #000925;
+  --color-secondary-10: #f2f9fa;
+  --color-secondary-50: #e6f4f5;
+  --color-secondary-100: #daeff0;
+  --color-secondary-200: #a2d5d8;
+  --color-secondary-300: #6ababf;
+  --color-secondary-400: #2b9ea5;
+  --color-secondary-500: #008189;
+  --color-secondary-600: #00646c;
+  --color-secondary-700: #00464e;
+  --color-secondary-800: #002a30;
+  --color-secondary-900: #001013;
+  --color-accent-10: #fff5f0;
+  --color-accent-50: #feede3;
+  --color-accent-100: #fde4d7;
+  --color-accent-200: #f6bc9b;
+  --color-accent-300: #e79362;
+  --color-accent-400: #d26d28;
+  --color-accent-500: #b64a00;
+  --color-accent-600: #942a00;
+  --color-accent-700: #6f0f00;
+  --color-accent-800: #470000;
+  --color-accent-900: #200000;
+  --color-information-10: #f2f8ff;
+  --color-information-50: #e5f1ff;
+  --color-information-100: #daebff;
+  --color-information-200: #a3ccff;
+  --color-information-300: #6faaff;
+  --color-information-400: #4088fd;
+  --color-information-500: #1066e5;
+  --color-information-600: #0046c2;
+  --color-information-700: #002996;
+  --color-information-800: #001264;
+  --color-information-900: #000331;
+  --color-success-10: #f3faf0;
+  --color-success-50: #e8f5e2;
+  --color-success-100: #def1d6;
+  --color-success-200: #aed998;
+  --color-success-300: #80bf5b;
+  --color-success-400: #55a30f;
+  --color-success-500: #2d8600;
+  --color-success-600: #026800;
+  --color-success-700: #004a00;
+  --color-success-800: #002c00;
+  --color-success-900: #001100;
+  --color-warning-50: #faefe1;
+  --color-warning-100: #f7e7d3;
+  --color-warning-200: #e8c492;
+  --color-warning-300: #d69f50;
+  --color-warning-400: #bf7d00;
+  --color-warning-500: #a35d00;
+  --color-warning-600: #843f00;
+  --color-warning-700: #612600;
+  --color-warning-800: #3e1200;
+  --color-warning-900: #1b0400;
+  --color-danger-10: #fff4f1;
+  --color-danger-50: #ffeae5;
+  --color-danger-100: #ffe0d9;
+  --color-danger-200: #ffb0a2;
+  --color-danger-300: #ff7f6e;
+  --color-danger-400: #ec4e3e;
+  --color-danger-500: #d0110b;
+  --color-danger-600: #ac0000;
+  --color-danger-700: #810000;
+  --color-danger-800: #550000;
+  --color-danger-900: #280000;
+  --color-neutral-10: #f7f8f8;
+  --color-neutral-50: #eff0f0;
+  --color-neutral-100: #e9eaea;
+  --color-neutral-200: #c9caca;
+  --color-neutral-300: #aaabab;
+  --color-neutral-400: #8b8d8d;
+  --color-neutral-500: #6e7070;
+  --color-neutral-600: #535454;
+  --color-neutral-700: #383939;
+  --color-neutral-800: #202121;
+  --color-neutral-900: #0b0b0b;
+  --color-white: #fcfcfc;
+  --color-black: #0b0c0c;
+  --color-green-dark: #357430;
+  --color-green-light: #e6f0de;
+  --color-pink-dark: #9e4273;
+  --color-pink-light: #f6ebf1;
+  --color-brown-dark: #564138;
+  --color-brown-light: #efe9e6;
+  --color-red-dark: #8f0015;
+  --color-red-light: #ffebee;
+  --color-primary: var(--color-primary-500);
+  --color-action-primary: var(--color-primary-500);
+  --color-action-primary-hover: var(--color-primary-800);
+  --color-action-on-primary: var(--color-white);
+  --color-action-secondary: var(--color-primary-100);
+  --color-action-secondary-hover: var(--color-primary-200);
+  --color-action-on-secondary: var(--color-primary-700);
+  --color-action-on-secondary-hover: var(--color-primary-900);
+  --color-action-outline: var(--color-primary-500);
+  --color-action-outline-hover: var(--color-primary-700);
+  --color-action-outline-hover-surface: var(--color-primary-100);
+  --color-action-disabled: var(--color-neutral-100);
+  --color-action-on-disabled: var(--color-neutral-300);
+  --color-link-default: var(--color-primary-500);
+  --color-link-hover: var(--color-primary-700);
+  --color-focus-ring: var(--color-primary-500);
+  --color-theme-primary: var(--color-primary-600);
+  --color-theme-secondary: var(--color-primary-50);
+  --color-theme-accent: var(--color-accent-500);
+  --color-theme-accent-secondary: var(--color-accent-50);
+  --color-theme-calendar-primary: var(--color-secondary-600);
+  --color-theme-calendar-accent: var(--color-secondary-100);
+  --spacing-xxs: 4px;
+  --spacing-xs: 12px;
+  --spacing-sm: 16px;
+  --spacing-md: 20px;
+  --spacing-lg: 28px;
+  --spacing-xl: 40px;
+  --spacing-xxl: 60px;
+  --rounded-sm: 4px;
+  --rounded-md: 8px;
+  --rounded-lg: 16px;
+}
+
+:root {
+  --font-sans: "Roboto Flex", sans-serif;
+  --font-slab: "Roboto Slab", serif;
+  --typography-body: 400 16px/24px var(--font-sans);
+  --typography-small: 14px/24px var(--font-sans);
+  --typography-heading-xs: 300 14px/20px var(--font-sans);
+  --typography-heading-sm: 800 16px/24px var(--font-sans);
+  --typography-heading-md: 700 16px/24px var(--font-sans);
+  --typography-heading-lg: 500 20px/28px var(--font-slab);
+  --typography-heading-lg-li: 600 20px/28px var(--font-sans);
+  --typography-heading-xl: 600 24px/32px var(--font-slab);
+  --typography-heading-xl-sans: 600 24px/32px var(--font-sans);
+  --typography-heading-xxl: 500 28px/36px var(--font-slab);
+  --typography-display-lg: 400 20px/24px var(--font-sans);
+  --typography-display-xxxl: 600 32px/40px var(--font-slab);
+  --typography-label-xs: 400 14px/20px var(--font-sans);
+  --typography-label-sm: 400 16px/24px var(--font-sans);
+  --typography-label-md: 400 20px/28px var(--font-sans);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --typography-heading-md: 700 20px/28px var(--font-sans);
+    --typography-heading-lg: 500 24px/32px var(--font-slab);
+    --typography-heading-lg-li: 600 24px/32px var(--font-sans);
+    --typography-heading-xl: 600 32px/44px var(--font-slab);
+    --typography-heading-xl-sans: 600 32px/44px var(--font-sans);
+    --typography-heading-xxl: 500 40px/52px var(--font-slab);
+    --typography-display-lg: 400 24px/32px var(--font-sans);
+    --typography-display-xxxl: 600 46px/56px var(--font-slab);
+  }
+}
+```
+
 ## Colors
 
 Primitive palettes (with the `primary`, `secondary`, `accent`, `information`,
@@ -311,8 +484,8 @@ primitives:
 
 ### Brand themes
 
-The `theme.*` tokens are the defaults. Setting `data-theme` on an ancestor
-element switches them to a brand's colors, using the CSS custom properties in
+The `theme.*` tokens are the defaults. Setting the `data-theme` attribute on an
+element switches to a brand's colors, using the CSS custom properties in
 `@sfgov/design-system/css/colors.css`. Within a brand theme, `theme.accent` and
 `theme.calendar-primary` follow `theme.primary`, and `theme.accent-secondary`
 and `theme.calendar-accent` follow `theme.secondary`.

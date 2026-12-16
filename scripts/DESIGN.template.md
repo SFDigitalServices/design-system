@@ -9,6 +9,16 @@ and a Tailwind preset for City and County of San Francisco websites. See the
 [package] for more information about the React components and Tailwind
 configuration.
 
+### CSS custom properties
+
+All of the design tokens are available as CSS custom properties ("variables").
+Typography tokens are `font` shorthands, so apply them with `font:
+var(--typography-body)`.
+
+```css
+{{tokens.css}}
+```
+
 ## Colors
 
 Primitive palettes (with the `primary`, `secondary`, `accent`, `information`,

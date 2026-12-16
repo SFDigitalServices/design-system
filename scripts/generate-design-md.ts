@@ -5,6 +5,7 @@ import postcss from 'postcss'
 import tailwindcss from 'tailwindcss'
 import { stringify } from 'yaml'
 import tailwindPreset from '../src/tailwind-preset'
+import { breakpoints } from '../src/tokens'
 import {
   brandThemes,
   colorPrimitiveTokens,
@@ -48,6 +49,119 @@ function brandThemesTable() {
   ].join('\n')
 }
 
+type TextStyle = {
+  fontFamily: string
+  fontSize: string
+  fontWeight?: number
+  lineHeight: string
+}
+
+const fontFamilies: Record<string, { name: string; fallbacks: string[] }> = {
+  'Roboto Flex': { name: 'sans', fallbacks: ['sans-serif'] },
+  'Roboto Slab': { name: 'slab', fallbacks: ['serif'] }
+}
+
+const fontStack = (family: string) =>
+  [family, ...(fontFamilies[family]?.fallbacks ?? [])]
+    .map((name) => (name.includes(' ') ? `"${name}"` : name))
+    .join(', ')
+
+const fontFamilyValue = (family: string) =>
+  family in fontFamilies
+    ? `var(--font-${fontFamilies[family].name})`
+    : fontStack(family)
+
+const fontShorthand = (style: TextStyle) =>
+  [
+    style.fontWeight,
+    `${style.fontSize}/${style.lineHeight}`,
+    fontFamilyValue(style.fontFamily)
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+const declarations = (styles: Record<string, TextStyle>, indent: string) =>
+  Object.entries(styles)
+    .map(
+      ([name, style]) =>
+        `${indent}--typography-${name}: ${fontShorthand(style)};`
+    )
+    .join('\n')
+
+const fontFamilyDeclarations = () =>
+  Object.entries(fontFamilies)
+    .map(([family, { name }]) => `  --font-${name}: ${fontStack(family)};`)
+    .join('\n')
+
+// The css-vars exporter has no typography output, so emit `font` shorthands here.
+function typographyCSS() {
+  const { lg, ...base } = typography
+  return [
+    `:root {\n${fontFamilyDeclarations()}\n${declarations(base, '  ')}\n}`,
+    `@media (min-width: ${breakpoints.lg.value}) {\n  :root {\n${declarations(
+      lg,
+      '    '
+    )}\n  }\n}`
+  ].join('\n\n')
+}
+
+const cssVarPrefixes: Record<string, string> = {
+  colors: 'color',
+  spacing: 'spacing',
+  rounded: 'rounded'
+}
+
+const cssVarName = (group: string, path: string) =>
+  `${cssVarPrefixes[group]}-${path.replace(/\./g, '-')}`
+
+function flattenTokens(obj: object, prefix = ''): [string, unknown][] {
+  return Object.entries(obj).flatMap(([key, value]) =>
+    value && typeof value === 'object'
+      ? flattenTokens(value, `${prefix}${key}.`)
+      : [[`${prefix}${key}`, value]]
+  )
+}
+
+// The css-vars exporter resolves references to values, so map them back to var().
+function referenceValues() {
+  const refs = new Map<string, string>()
+  for (const [group, tokens] of Object.entries({ colors, spacing, rounded })) {
+    for (const [path, value] of flattenTokens(tokens)) {
+      const match =
+        typeof value === 'string' && value.match(/^\{(\w+)\.(.+)\}$/)
+      if (match) {
+        refs.set(
+          cssVarName(group, path),
+          `var(--${cssVarName(match[1], match[2])})`
+        )
+      }
+    }
+  }
+  return refs
+}
+
+async function tokensCSS() {
+  // The package is ESM-only, so it must be loaded with a dynamic import.
+  const { lint, CssVarsEmitterHandler, serializeCssVars } = await import(
+    '@google/design.md/linter'
+  )
+  const result = new CssVarsEmitterHandler().execute(
+    lint(frontMatter()).designSystem
+  )
+  if (!result.success) throw new Error(result.error.message)
+  const refs = referenceValues()
+  const names = new Set(result.data.declarations.map(({ name }) => name))
+  const missing = Array.from(refs.keys()).filter((name) => !names.has(name))
+  if (missing.length) {
+    throw new Error(`No css-vars output for: ${missing.join(', ')}`)
+  }
+  const declarations = result.data.declarations.map((decl) => ({
+    ...decl,
+    value: refs.get(decl.name) ?? decl.value
+  }))
+  return `${serializeCssVars(declarations).trimEnd()}\n\n${typographyCSS()}`
+}
+
 async function transformCSS(css: string) {
   const result = await postcss([
     tailwindcss({
@@ -76,6 +190,7 @@ async function main() {
   const output = readFileSync(TEMPLATE, 'utf8')
     .replace('{{frontmatter}}', frontMatter)
     .replace('{{brand-themes.table}}', brandThemesTable)
+    .replace('{{tokens.css}}', await tokensCSS())
     .replace('{{container.css}}', await containerCSS())
     .replace('{{grid.css}}', await gridCSS())
 
