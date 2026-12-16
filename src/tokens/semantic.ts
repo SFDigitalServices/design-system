@@ -98,6 +98,124 @@ export const rounded = {
   lg: '16px'
 }
 
+const sans = 'Roboto Flex'
+const slab = 'Roboto Slab'
+
+// Hand-copied from TEXT_CLASSES in src/react/Text.tsx and the theme's fontSize.
+// TODO: generate fully-qualified `font` property values as tokens.
+const textStyles = {
+  body: {
+    fontFamily: sans,
+    fontSize: '16px',
+    fontWeight: 400,
+    lineHeight: '24px'
+  },
+  small: {
+    fontFamily: sans,
+    fontSize: '14px',
+    lineHeight: '24px'
+  },
+  'heading-xs': {
+    fontFamily: sans,
+    fontSize: '14px',
+    fontWeight: 300,
+    lineHeight: '20px'
+  },
+  'heading-sm': {
+    fontFamily: sans,
+    fontSize: '16px',
+    fontWeight: 800,
+    lineHeight: '24px'
+  },
+  'heading-md': {
+    fontFamily: sans,
+    fontSize: '16px',
+    fontWeight: 700,
+    lineHeight: '24px'
+  },
+  'heading-lg': {
+    fontFamily: slab,
+    fontSize: '20px',
+    fontWeight: 500,
+    lineHeight: '28px'
+  },
+  'heading-lg-li': {
+    fontFamily: sans,
+    fontSize: '20px',
+    fontWeight: 600,
+    lineHeight: '28px'
+  },
+  'heading-xl': {
+    fontFamily: slab,
+    fontSize: '24px',
+    fontWeight: 600,
+    lineHeight: '32px'
+  },
+  'heading-xl-sans': {
+    fontFamily: sans,
+    fontSize: '24px',
+    fontWeight: 600,
+    lineHeight: '32px'
+  },
+  'heading-xxl': {
+    fontFamily: slab,
+    fontSize: '28px',
+    fontWeight: 500,
+    lineHeight: '36px'
+  },
+  'display-lg': {
+    fontFamily: sans,
+    fontSize: '20px',
+    fontWeight: 400,
+    lineHeight: '24px'
+  },
+  'display-xxxl': {
+    fontFamily: slab,
+    fontSize: '32px',
+    fontWeight: 600,
+    lineHeight: '40px'
+  },
+  'label-xs': {
+    fontFamily: sans,
+    fontSize: '14px',
+    fontWeight: 400,
+    lineHeight: '20px'
+  },
+  'label-sm': {
+    fontFamily: sans,
+    fontSize: '16px',
+    fontWeight: 400,
+    lineHeight: '24px'
+  },
+  'label-md': {
+    fontFamily: sans,
+    fontSize: '20px',
+    fontWeight: 400,
+    lineHeight: '28px'
+  }
+}
+
+type TextStyle = keyof typeof textStyles
+
+function override(name: TextStyle, fontSize: string, lineHeight: string) {
+  return { ...textStyles[name], fontSize, lineHeight }
+}
+
+export const typography = {
+  ...textStyles,
+  // The `lg` screen overrides, applied in TEXT_CLASSES as `lg:text-desktop-*`.
+  lg: {
+    'heading-md': override('heading-md', '20px', '28px'),
+    'heading-lg': override('heading-lg', '24px', '32px'),
+    'heading-lg-li': override('heading-lg-li', '24px', '32px'),
+    'heading-xl': override('heading-xl', '32px', '44px'),
+    'heading-xl-sans': override('heading-xl-sans', '32px', '44px'),
+    'heading-xxl': override('heading-xxl', '40px', '52px'),
+    'display-lg': override('display-lg', '24px', '32px'),
+    'display-xxxl': override('display-xxxl', '46px', '56px')
+  }
+}
+
 export const components = {
   'button-primary': {
     backgroundColor: '{colors.action.primary}',

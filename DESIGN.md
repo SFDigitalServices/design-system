@@ -179,11 +179,6 @@ typography:
     fontFamily: Roboto Flex
     fontSize: 14px
     lineHeight: 24px
-  mono:
-    fontFamily: Roboto Mono
-    fontSize: 16px
-    fontWeight: 400
-    lineHeight: 24px
   heading-xs:
     fontFamily: Roboto Flex
     fontSize: 14px
@@ -199,81 +194,41 @@ typography:
     fontSize: 16px
     fontWeight: 700
     lineHeight: 24px
-  desktop-heading-md:
-    fontFamily: Roboto Flex
-    fontSize: 20px
-    fontWeight: 700
-    lineHeight: 28px
   heading-lg:
     fontFamily: Roboto Slab
     fontSize: 20px
     fontWeight: 500
     lineHeight: 28px
-  desktop-heading-lg:
-    fontFamily: Roboto Slab
-    fontSize: 24px
-    fontWeight: 500
-    lineHeight: 32px
   heading-lg-li:
     fontFamily: Roboto Flex
     fontSize: 20px
     fontWeight: 600
     lineHeight: 28px
-  desktop-heading-lg-li:
-    fontFamily: Roboto Flex
-    fontSize: 24px
-    fontWeight: 600
-    lineHeight: 32px
   heading-xl:
     fontFamily: Roboto Slab
     fontSize: 24px
     fontWeight: 600
     lineHeight: 32px
-  desktop-heading-xl:
-    fontFamily: Roboto Slab
-    fontSize: 32px
-    fontWeight: 600
-    lineHeight: 44px
   heading-xl-sans:
     fontFamily: Roboto Flex
     fontSize: 24px
     fontWeight: 600
     lineHeight: 32px
-  desktop-heading-xl-sans:
-    fontFamily: Roboto Flex
-    fontSize: 32px
-    fontWeight: 600
-    lineHeight: 44px
   heading-xxl:
     fontFamily: Roboto Slab
     fontSize: 28px
     fontWeight: 500
     lineHeight: 36px
-  desktop-heading-xxl:
-    fontFamily: Roboto Slab
-    fontSize: 40px
-    fontWeight: 500
-    lineHeight: 52px
   display-lg:
     fontFamily: Roboto Flex
     fontSize: 20px
     fontWeight: 400
     lineHeight: 24px
-  desktop-display-lg:
-    fontFamily: Roboto Flex
-    fontSize: 24px
-    fontWeight: 400
-    lineHeight: 32px
   display-xxxl:
     fontFamily: Roboto Slab
     fontSize: 32px
     fontWeight: 600
     lineHeight: 40px
-  desktop-display-xxxl:
-    fontFamily: Roboto Slab
-    fontSize: 46px
-    fontWeight: 600
-    lineHeight: 56px
   label-xs:
     fontFamily: Roboto Flex
     fontSize: 14px
@@ -289,6 +244,47 @@ typography:
     fontSize: 20px
     fontWeight: 400
     lineHeight: 28px
+  lg:
+    heading-md:
+      fontFamily: Roboto Flex
+      fontSize: 20px
+      fontWeight: 700
+      lineHeight: 28px
+    heading-lg:
+      fontFamily: Roboto Slab
+      fontSize: 24px
+      fontWeight: 500
+      lineHeight: 32px
+    heading-lg-li:
+      fontFamily: Roboto Flex
+      fontSize: 24px
+      fontWeight: 600
+      lineHeight: 32px
+    heading-xl:
+      fontFamily: Roboto Slab
+      fontSize: 32px
+      fontWeight: 600
+      lineHeight: 44px
+    heading-xl-sans:
+      fontFamily: Roboto Flex
+      fontSize: 32px
+      fontWeight: 600
+      lineHeight: 44px
+    heading-xxl:
+      fontFamily: Roboto Slab
+      fontSize: 40px
+      fontWeight: 500
+      lineHeight: 52px
+    display-lg:
+      fontFamily: Roboto Flex
+      fontSize: 24px
+      fontWeight: 400
+      lineHeight: 32px
+    display-xxxl:
+      fontFamily: Roboto Slab
+      fontSize: 46px
+      fontWeight: 600
+      lineHeight: 56px
 rounded:
   sm: 4px
   md: 8px
