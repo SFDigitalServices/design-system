@@ -11,24 +11,51 @@ import { colors, components, rounded, spacing } from '../src/tokens/semantic'
 const OUT = resolve(__dirname, '../DESIGN.md')
 const TEMPLATE = resolve(__dirname, 'DESIGN.template.md')
 
-// Stopgap: typography is not in src/tokens yet, so read it from the theme.
+type FontSizeSpec = [
+  string,
+  string | { lineHeight?: string; letterSpacing?: string; fontWeight?: string }
+]
+
+// Token name -> [font-* class key, text-* class key], copied by hand from TEXT_CLASSES in Text.tsx.
+// TODO: generate fully-qualified `font` property values as tokens instead of mapping them here.
+const TEXT_STYLES: Record<string, [family: string, size: string]> = {
+  body: ['body', 'body'],
+  small: ['body', 'small'],
+  mono: ['monospace', 'body'],
+  'heading-xs': ['body', 'heading-xs'],
+  'heading-sm': ['body', 'heading-sm'],
+  'heading-md': ['body', 'heading-md'],
+  'desktop-heading-md': ['body', 'desktop-heading-md'],
+  'heading-lg': ['slab', 'heading-lg'],
+  'desktop-heading-lg': ['slab', 'desktop-heading-lg'],
+  'heading-lg-li': ['body', 'heading-lg-li'],
+  'desktop-heading-lg-li': ['body', 'desktop-heading-lg-li'],
+  'heading-xl': ['slab', 'heading-xl'],
+  'desktop-heading-xl': ['slab', 'desktop-heading-xl'],
+  'heading-xl-sans': ['sans', 'heading-xl'],
+  'desktop-heading-xl-sans': ['sans', 'desktop-heading-xl'],
+  'heading-xxl': ['slab', 'heading-xxl'],
+  'desktop-heading-xxl': ['slab', 'desktop-heading-xxl'],
+  'display-lg': ['body', 'display-lg'],
+  'desktop-display-lg': ['body', 'desktop-display-lg'],
+  'display-xxxl': ['slab', 'display-xxxl'],
+  'desktop-display-xxxl': ['slab', 'desktop-display-xxxl'],
+  'label-xs': ['body', 'label-xs'],
+  'label-sm': ['body', 'label-sm'],
+  'label-md': ['body', 'label-md']
+}
+
 function typographyTokens() {
-  // @ts-expect-error derp
-  const family = String(fontFamily?.sans).split(',')[0].replace(/["']/g, '')
+  const families = fontFamily as Record<string, string>
+  const sizes = fontSize as Record<string, FontSizeSpec>
   return Object.fromEntries(
-    Object.entries(fontSize ?? {}).map(([name, spec]) => {
-      const [size, rest] = spec as [
-        string,
-        (
-          | string
-          | { lineHeight?: string; letterSpacing?: string; fontWeight?: string }
-        )
-      ]
+    Object.entries(TEXT_STYLES).map(([name, [familyKey, sizeKey]]) => {
+      const [size, rest] = sizes[sizeKey]
       const opts = typeof rest === 'string' ? { lineHeight: rest } : rest
       return [
         name,
         {
-          fontFamily: family,
+          fontFamily: families[familyKey].split(',')[0].replace(/["']/g, ''),
           fontSize: size,
           ...(opts.fontWeight && { fontWeight: Number(opts.fontWeight) }),
           ...(opts.lineHeight && { lineHeight: opts.lineHeight })
