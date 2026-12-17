@@ -11,7 +11,6 @@ on:
       - '.storybook/**'
       - '*.json'
       - 'CHANGELOG.md'
-      - 'DESIGN.md'
       - 'postcss.config.*'
       - 'README.md'
       - 'src/**'
