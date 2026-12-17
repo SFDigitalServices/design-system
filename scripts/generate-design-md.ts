@@ -148,6 +148,30 @@ function referenceValues() {
 const kebab = (name: string) =>
   name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)
 
+// Mirrors src/css/colors.css, but references the custom properties above.
+function brandThemesCSS() {
+  const primitive = (name: string) => {
+    if (!(name in colorPrimitiveTokens)) {
+      throw new Error(`Unknown brand theme color: ${name}`)
+    }
+    return `var(--${cssVarName('colors', name)})`
+  }
+  return Object.entries(brandThemes)
+    .map(([name, [primary, secondary]]) =>
+      [
+        `[data-theme='${name}'] {`,
+        `  --color-theme-primary: ${primitive(primary)};`,
+        `  --color-theme-secondary: ${primitive(secondary)};`,
+        '  --color-theme-accent: var(--color-theme-primary);',
+        '  --color-theme-accent-secondary: var(--color-theme-secondary);',
+        '  --color-theme-calendar-primary: var(--color-theme-primary);',
+        '  --color-theme-calendar-accent: var(--color-theme-secondary);',
+        '}'
+      ].join('\n')
+    )
+    .join('\n\n')
+}
+
 function cssValue(value: string) {
   const match = value.match(/^\{(\w+)\.(.+)\}$/)
   if (!match) return value
@@ -230,6 +254,7 @@ async function main() {
   const output = readFileSync(TEMPLATE, 'utf8')
     .replace('{{frontmatter}}', frontMatter())
     .replace('{{brand-themes.table}}', brandThemesTable())
+    .replace('{{brand-themes.css}}', brandThemesCSS())
     .replace('{{tokens.css}}', await tokensCSS())
     .replace('{{container.css}}', await containerCSS())
     .replace('{{grid.css}}', await gridCSS())

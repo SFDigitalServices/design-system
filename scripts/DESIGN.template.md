@@ -35,12 +35,19 @@ primitives:
 ### Brand themes
 
 The `theme.*` tokens are the defaults. Setting the `data-theme` attribute on an
-element switches to a brand's colors, using the CSS custom properties in
-`@sfgov/design-system/css/colors.css`. Within a brand theme, `theme.accent` and
-`theme.calendar-primary` follow `theme.primary`, and `theme.accent-secondary`
-and `theme.calendar-accent` follow `theme.secondary`.
+element switches them to a brand's colors. Within a brand theme, `theme.accent`
+and `theme.calendar-primary` follow `theme.primary`, and
+`theme.accent-secondary` and `theme.calendar-accent` follow `theme.secondary`.
 
 {{brand-themes.table}}
+
+If you're using the Tailwind preset, import
+`@sfgov/design-system/css/colors.css` to enable brand themes. Otherwise, use
+this CSS, which sets the same custom properties using the ones above:
+
+```css
+{{brand-themes.css}}
+```
 
 Use the `theme-*` Tailwind colors (for example, `bg-theme-primary`) only for
 elements that should follow the brand. Use other tokens for everything else.

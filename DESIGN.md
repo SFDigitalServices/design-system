@@ -519,10 +519,9 @@ primitives:
 ### Brand themes
 
 The `theme.*` tokens are the defaults. Setting the `data-theme` attribute on an
-element switches to a brand's colors, using the CSS custom properties in
-`@sfgov/design-system/css/colors.css`. Within a brand theme, `theme.accent` and
-`theme.calendar-primary` follow `theme.primary`, and `theme.accent-secondary`
-and `theme.calendar-accent` follow `theme.secondary`.
+element switches them to a brand's colors. Within a brand theme, `theme.accent`
+and `theme.calendar-primary` follow `theme.primary`, and
+`theme.accent-secondary` and `theme.calendar-accent` follow `theme.secondary`.
 
 | `data-theme` | `theme.primary` | `theme.secondary` |
 | --- | --- | --- |
@@ -533,6 +532,75 @@ and `theme.calendar-accent` follow `theme.secondary`.
 | `pink` | `pink-dark` (#9E4273) | `pink-light` (#F6EBF1) |
 | `brown` | `brown-dark` (#564138) | `brown-light` (#EFE9E6) |
 | `red` | `red-dark` (#8F0015) | `red-light` (#FFEBEE) |
+
+If you're using the Tailwind preset, import
+`@sfgov/design-system/css/colors.css` to enable brand themes. Otherwise, use
+this CSS, which sets the same custom properties using the ones above:
+
+```css
+[data-theme='blue'] {
+  --color-theme-primary: var(--color-primary-600);
+  --color-theme-secondary: var(--color-primary-50);
+  --color-theme-accent: var(--color-theme-primary);
+  --color-theme-accent-secondary: var(--color-theme-secondary);
+  --color-theme-calendar-primary: var(--color-theme-primary);
+  --color-theme-calendar-accent: var(--color-theme-secondary);
+}
+
+[data-theme='teal'] {
+  --color-theme-primary: var(--color-secondary-600);
+  --color-theme-secondary: var(--color-secondary-50);
+  --color-theme-accent: var(--color-theme-primary);
+  --color-theme-accent-secondary: var(--color-theme-secondary);
+  --color-theme-calendar-primary: var(--color-theme-primary);
+  --color-theme-calendar-accent: var(--color-theme-secondary);
+}
+
+[data-theme='orange'] {
+  --color-theme-primary: var(--color-accent-600);
+  --color-theme-secondary: var(--color-accent-50);
+  --color-theme-accent: var(--color-theme-primary);
+  --color-theme-accent-secondary: var(--color-theme-secondary);
+  --color-theme-calendar-primary: var(--color-theme-primary);
+  --color-theme-calendar-accent: var(--color-theme-secondary);
+}
+
+[data-theme='green'] {
+  --color-theme-primary: var(--color-green-dark);
+  --color-theme-secondary: var(--color-green-light);
+  --color-theme-accent: var(--color-theme-primary);
+  --color-theme-accent-secondary: var(--color-theme-secondary);
+  --color-theme-calendar-primary: var(--color-theme-primary);
+  --color-theme-calendar-accent: var(--color-theme-secondary);
+}
+
+[data-theme='pink'] {
+  --color-theme-primary: var(--color-pink-dark);
+  --color-theme-secondary: var(--color-pink-light);
+  --color-theme-accent: var(--color-theme-primary);
+  --color-theme-accent-secondary: var(--color-theme-secondary);
+  --color-theme-calendar-primary: var(--color-theme-primary);
+  --color-theme-calendar-accent: var(--color-theme-secondary);
+}
+
+[data-theme='brown'] {
+  --color-theme-primary: var(--color-brown-dark);
+  --color-theme-secondary: var(--color-brown-light);
+  --color-theme-accent: var(--color-theme-primary);
+  --color-theme-accent-secondary: var(--color-theme-secondary);
+  --color-theme-calendar-primary: var(--color-theme-primary);
+  --color-theme-calendar-accent: var(--color-theme-secondary);
+}
+
+[data-theme='red'] {
+  --color-theme-primary: var(--color-red-dark);
+  --color-theme-secondary: var(--color-red-light);
+  --color-theme-accent: var(--color-theme-primary);
+  --color-theme-accent-secondary: var(--color-theme-secondary);
+  --color-theme-calendar-primary: var(--color-theme-primary);
+  --color-theme-calendar-accent: var(--color-theme-secondary);
+}
+```
 
 Use the `theme-*` Tailwind colors (for example, `bg-theme-primary`) only for
 elements that should follow the brand. Use other tokens for everything else.
