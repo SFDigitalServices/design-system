@@ -54,11 +54,31 @@ elements that should follow the brand. Use other tokens for everything else.
 
 ## Typography
 
-Type styles are named by role and size, for example `heading-md` and
-`label-xs`. `heading-lg`, `heading-xl`, `heading-xxl` and `display-xxxl` use
-Roboto Slab, and all other styles use Roboto Flex. Styles in the `lg` group
-override the size and line height of the style with the same name at the `lg`
-breakpoint (1024px) and up.
+### Fonts
+
+Our fonts are [Roboto Flex][] ("sans", the default body font) and [Roboto
+Slab][] ("slab", primarily used for headings).
+
+You can self-host the fonts via [Fontsource] or load both in the required
+weights from the [Google Fonts] CDN with this HTML snippet in your document's
+`<head>`:
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@300;400;500;600;700;800&amp;family=Roboto+Slab:wght@300;400;500;600;700&amp;display=swap"
+  rel="stylesheet"
+/>
+```
+
+### Text styles
+
+Text styles are named by role and size, for example `heading-md` and `label-xs`.
+`heading-lg`, `heading-xl`, `heading-xxl` and `display-xxxl` use Roboto Slab,
+and all other styles use Roboto Flex. Styles in the `lg` group override the size
+and line height of the style with the same name at the `lg` breakpoint (1024px)
+and up.
 
 The `Text` React components (for example, `HeadingMd`) apply these styles. If
 you're not using React, use the corresponding Tailwind classes:
@@ -120,5 +140,9 @@ the required CSS. See the [package] for more information.
 Many components are polymorphic and can render other elements or components via
 the `as` prop. See the [tw-classed docs] for more information.
 
+[fontsource]: https://fontsource.org/docs/getting-started/introduction
+[google fonts]: https://developers.google.com/fonts/docs/css2
 [package]: https://www.npmjs.com/package/@sfgov/design-system
+[roboto flex]: https://fonts.google.com/specimen/Roboto+Flex
+[roboto slab]: https://fonts.google.com/specimen/Roboto+Slab
 [tw-classed docs]: https://tw-classed.vercel.app/docs/api
