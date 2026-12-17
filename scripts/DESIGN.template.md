@@ -53,9 +53,30 @@ Roboto Slab, and all other styles use Roboto Flex. Styles in the `lg` group
 override the size and line height of the style with the same name at the `lg`
 breakpoint (1024px) and up.
 
-The `Text` React components (for example, `HeadingMd`) apply these styles. In
-Tailwind, use the `text-*` class with its `lg:text-desktop-*` counterpart (for
-example, `text-heading-md lg:text-desktop-heading-md`).
+The `Text` React components (for example, `HeadingMd`) apply these styles. If
+you're not using React, use the corresponding Tailwind classes:
+
+| Token             | React component     | Tailwind classes                                             |
+| ----------------- | ------------------- | ------------------------------------------------------------ |
+| `body`            | `BodyText`          | `font-sans text-body`                                        |
+| `small`           | `SmallText`         | `font-sans text-small`                                       |
+| `heading-xs`      | `HeadingXs`         | `font-sans text-heading-xs`                                  |
+| `heading-sm`      | `HeadingSm`         | `font-sans text-heading-sm`                                  |
+| `heading-md`      | `HeadingMd`         | `font-sans text-heading-md lg:text-desktop-heading-md`       |
+| `heading-lg`      | `HeadingLg`         | `font-slab text-heading-lg lg:text-desktop-heading-lg`       |
+| `heading-lg-li`   | `HeadingLgListItem` | `font-sans text-heading-lg-li lg:text-desktop-heading-lg-li` |
+| `heading-xl`      | `HeadingXl`         | `font-slab text-heading-xl lg:text-desktop-heading-xl`       |
+| `heading-xl-sans` | `HeadingXlSans`     | `font-sans text-heading-xl lg:text-desktop-heading-xl`       |
+| `heading-xxl`     | `HeadingXXl`        | `font-slab text-heading-xxl lg:text-desktop-heading-xxl`     |
+| `display-lg`      | `DisplayLg`         | `font-sans text-display-lg lg:text-desktop-display-lg`       |
+| `display-xxxl`    | `DisplayXXXl`       | `font-slab text-display-xxxl lg:text-desktop-display-xxxl`   |
+| `label-xs`        | `LabelXs`           | `font-sans text-label-xs`                                    |
+| `label-sm`        | `LabelSm`           | `font-sans text-label-sm`                                    |
+| `label-md`        | `LabelMd`           | `font-sans text-label-md`                                    |
+| —                 | `Monospace`         | `font-monospace text-body`                                   |
+
+Most of the React components also set a bottom margin, and the heading and
+`DisplayXXXl` components set `text-neutral900`.
 
 ## Layout
 
@@ -89,8 +110,8 @@ Import the React components from `@sfgov/design-system/react`. Our components
 use Tailwind classes, so you'll need to use Tailwind with our preset to generate
 the required CSS. See the [package] for more information.
 
-All of our components are polymorphic and can render other elements (or
-components) with the `as` prop. See the [tw-classed docs] for more information.
+Many components are polymorphic and can render other elements or components via
+the `as` prop. See the [tw-classed docs] for more information.
 
 [package]: https://www.npmjs.com/package/@sfgov/design-system
 [tw-classed docs]: https://tw-classed.vercel.app/docs/api
