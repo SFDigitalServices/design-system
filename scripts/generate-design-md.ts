@@ -199,7 +199,8 @@ async function transformCSS(css: string) {
   const result = await postcss([
     tailwindcss({
       presets: [tailwindPreset],
-      content: []
+      // silence tailwind's empty content warning
+      content: [{ raw: '' }]
     })
   ]).process(css, { from: undefined })
   return result.css.replace(/ {4}/g, '  ')
