@@ -26,6 +26,7 @@ Primitive palettes (with the `primary`, `secondary`, `accent`, `information`,
 (lightest) to 900 (darkest). Prefer the semantic groups, which map roles to
 primitives:
 
+- `surface` and `on-surface`: the default page background and text colors
 - `action.*`: button fills, hover states and their foreground colors
 - `link.*`: inline link colors
 - `focus.ring`: the focus outline color
@@ -46,14 +47,20 @@ elements that should follow the brand. Use other tokens for everything else.
 
 ## Typography
 
-Type styles come from the Tailwind theme and are named by role and size, for
-example `heading-md` and `label-xs`. `desktop-*` variants apply at larger
-breakpoints.
+Type styles are named by role and size, for example `heading-md` and
+`label-xs`. `heading-lg`, `heading-xl`, `heading-xxl` and `display-xxxl` use
+Roboto Slab, and all other styles use Roboto Flex. Styles in the `lg` group
+override the size and line height of the style with the same name at the `lg`
+breakpoint (1024px) and up.
+
+The `Text` React components (for example, `HeadingMd`) apply these styles. In
+Tailwind, use the `text-*` class with its `lg:text-desktop-*` counterpart (for
+example, `text-heading-md lg:text-desktop-heading-md`).
 
 ## Layout
 
-Spacing tokens are named `space-*`. Breakpoints are `xs` (375px), `sm` (640px),
-`md` (768px), `lg` (1024px) and `xl` (1280px).
+Spacing tokens range from `xxs` (4px) to `xxl` (60px). Breakpoints are `xs`
+(375px), `sm` (640px), `md` (768px), `lg` (1024px) and `xl` (1280px).
 
 ### Containers
 
