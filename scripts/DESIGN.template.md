@@ -82,8 +82,8 @@ you're not using React, use the corresponding Tailwind classes:
 | `label-md`        | `LabelMd`           | `font-sans text-label-md`                                    |
 | —                 | `Monospace`         | `font-monospace text-body`                                   |
 
-Most of the React components also set a bottom margin, and the heading and
-`DisplayXXXl` components set `text-neutral900`.
+Most of the React components also set a bottom margin, but this will be
+deprecated in an upcoming major version.
 
 ## Layout
 
