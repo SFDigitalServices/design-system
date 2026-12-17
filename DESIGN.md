@@ -625,6 +625,11 @@ weights from the [Google Fonts] CDN with this HTML snippet in your document's
 />
 ```
 
+[Roboto Mono] is our monospace font, but it's optional. Only the `<Monospace>`
+text component uses it, and the fallback families (`ui-monospace, monospace`)
+are an acceptable tradeoff for the performance impact of loading an additional
+custom font.
+
 ### Text styles
 
 Text styles are named by role and size, for example `heading-md` and `label-xs`.
@@ -729,5 +734,6 @@ the `as` prop. See the [tw-classed docs] for more information.
 [google fonts]: https://developers.google.com/fonts/docs/css2
 [package]: https://www.npmjs.com/package/@sfgov/design-system
 [roboto flex]: https://fonts.google.com/specimen/Roboto+Flex
+[roboto mono]: https://fonts.google.com/specimen/Roboto+Mono
 [roboto slab]: https://fonts.google.com/specimen/Roboto+Slab
 [tw-classed docs]: https://tw-classed.vercel.app/docs/api
