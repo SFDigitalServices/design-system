@@ -222,8 +222,8 @@ async function gridCSS() {
 
 async function main() {
   const output = readFileSync(TEMPLATE, 'utf8')
-    .replace('{{frontmatter}}', frontMatter)
-    .replace('{{brand-themes.table}}', brandThemesTable)
+    .replace('{{frontmatter}}', frontMatter())
+    .replace('{{brand-themes.table}}', brandThemesTable())
     .replace('{{tokens.css}}', await tokensCSS())
     .replace('{{container.css}}', await containerCSS())
     .replace('{{grid.css}}', await gridCSS())
