@@ -38,7 +38,8 @@ function frontMatter() {
 }
 
 function brandThemesTable() {
-  const cell = (name: string) => `\`${name}\` (${colorPrimitiveTokens[name]})`
+  const cell = (name: string) =>
+    `\`${name}\` (\`${colorPrimitiveTokens[name]}\`)`
   return [
     '| `data-theme` | `theme.primary` | `theme.secondary` |',
     '| --- | --- | --- |',

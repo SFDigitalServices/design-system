@@ -525,13 +525,13 @@ and `theme.calendar-primary` follow `theme.primary`, and
 
 | `data-theme` | `theme.primary` | `theme.secondary` |
 | --- | --- | --- |
-| `blue` | `primary-600` (#1b519e) | `primary-50` (#e9f1fe) |
-| `teal` | `secondary-600` (#00646c) | `secondary-50` (#E6F4F5) |
-| `orange` | `accent-600` (#942a00) | `accent-50` (#FEEDE3) |
-| `green` | `green-dark` (#357430) | `green-light` (#E6F0DE) |
-| `pink` | `pink-dark` (#9E4273) | `pink-light` (#F6EBF1) |
-| `brown` | `brown-dark` (#564138) | `brown-light` (#EFE9E6) |
-| `red` | `red-dark` (#8F0015) | `red-light` (#FFEBEE) |
+| `blue` | `primary-600` (`#1b519e`) | `primary-50` (`#e9f1fe`) |
+| `teal` | `secondary-600` (`#00646c`) | `secondary-50` (`#E6F4F5`) |
+| `orange` | `accent-600` (`#942a00`) | `accent-50` (`#FEEDE3`) |
+| `green` | `green-dark` (`#357430`) | `green-light` (`#E6F0DE`) |
+| `pink` | `pink-dark` (`#9E4273`) | `pink-light` (`#F6EBF1`) |
+| `brown` | `brown-dark` (`#564138`) | `brown-light` (`#EFE9E6`) |
+| `red` | `red-dark` (`#8F0015`) | `red-light` (`#FFEBEE`) |
 
 If you're using the Tailwind preset, import
 `@sfgov/design-system/css/colors.css` to enable brand themes. Otherwise, use
