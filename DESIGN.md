@@ -308,7 +308,7 @@ Typography tokens are `font` shorthands, so apply them with `font:
 var(--typography-body)`.
 
 ```css
-:root {
+html {
   --color-primary-10: #f3f8fe;
   --color-primary-50: #e9f1fe;
   --color-primary-100: #dfebfd;
@@ -444,7 +444,7 @@ var(--typography-body)`.
   --rounded-full: 9999px;
 }
 
-:root {
+html {
   --font-sans: "Roboto Flex", sans-serif;
   --font-slab: "Roboto Slab", serif;
   --typography-body: 400 16px/24px var(--font-sans);
@@ -465,7 +465,7 @@ var(--typography-body)`.
 }
 
 @media (min-width: 1024px) {
-  :root {
+  html {
     --typography-heading-md: 700 20px/28px var(--font-sans);
     --typography-heading-lg: 500 24px/32px var(--font-slab);
     --typography-heading-lg-li: 600 24px/32px var(--font-sans);
@@ -477,7 +477,7 @@ var(--typography-body)`.
   }
 }
 
-:root {
+html {
   --button-primary-background-color: var(--color-action-primary);
   --button-primary-text-color: var(--color-action-on-primary);
   --button-primary-font: var(--typography-label-xs);

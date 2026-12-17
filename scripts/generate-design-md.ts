@@ -61,6 +61,8 @@ const fontFamilies: Record<string, { name: string; fallbacks: string[] }> = {
   'Roboto Slab': { name: 'slab', fallbacks: ['serif'] }
 }
 
+const ROOT_SELECTOR = 'html'
+
 const fontStack = (family: string) =>
   [family, ...(fontFamilies[family]?.fallbacks ?? [])]
     .map((name) => (name.includes(' ') ? `"${name}"` : name))
@@ -97,11 +99,13 @@ const fontFamilyDeclarations = () =>
 function typographyCSS() {
   const { lg, ...base } = typography
   return [
-    `:root {\n${fontFamilyDeclarations()}\n${declarations(base, '  ')}\n}`,
-    `@media (min-width: ${breakpoints.lg.value}) {\n  :root {\n${declarations(
-      lg,
-      '    '
-    )}\n  }\n}`
+    `${ROOT_SELECTOR} {\n${fontFamilyDeclarations()}\n${declarations(
+      base,
+      '  '
+    )}\n}`,
+    `@media (min-width: ${
+      breakpoints.lg.value
+    }) {\n  ${ROOT_SELECTOR} {\n${declarations(lg, '    ')}\n  }\n}`
   ].join('\n\n')
 }
 
@@ -166,7 +170,7 @@ function componentsCSS() {
         )};`
     )
   )
-  return `:root {\n${lines.join('\n')}\n}`
+  return `${ROOT_SELECTOR} {\n${lines.join('\n')}\n}`
 }
 
 async function tokensCSS() {
@@ -189,7 +193,9 @@ async function tokensCSS() {
     value: refs.get(decl.name) ?? decl.value
   }))
   return [
-    serializeCssVars(declarations).trimEnd(),
+    serializeCssVars(declarations)
+      .replace(':root {', `${ROOT_SELECTOR} {`)
+      .trimEnd(),
     typographyCSS(),
     componentsCSS()
   ].join('\n\n')
