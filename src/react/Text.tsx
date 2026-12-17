@@ -12,33 +12,33 @@ import { classed, withDefaultProps, withDisplayName } from './utils'
  * spacing decisions should be made at the component level.
  */
 export const TEXT_CLASSES = Object.freeze({
-  body: 'font-body text-body',
-  small: 'font-body text-small',
-  headingXs: 'font-body text-heading-xs text-neutral900 mb-space-label',
-  headingSm: 'font-body text-heading-sm text-neutral900 mb-space-body lg:mb-8',
+  body: 'font-sans text-body',
+  small: 'font-sans text-small',
+  headingXs: 'font-sans text-heading-xs text-neutral900 mb-space-label',
+  headingSm: 'font-sans text-heading-sm text-neutral900 mb-space-body lg:mb-8',
   headingMd:
-    'font-body text-heading-md lg:text-desktop-heading-md text-neutral900 mb-space-body',
+    'font-sans text-heading-md lg:text-desktop-heading-md text-neutral900 mb-space-body',
   headingLg:
     'font-slab text-heading-lg lg:text-desktop-heading-lg text-neutral900 mb-space-body',
   headingLgListItem:
-    'font-body text-heading-lg-li lg:text-desktop-heading-lg-li text-neutral900 mb-space-body',
+    'font-sans text-heading-lg-li lg:text-desktop-heading-lg-li text-neutral900 mb-space-body',
   headingXl:
     'font-slab text-heading-xl lg:text-desktop-heading-xl text-neutral900 mb-space-body',
   headingXlSans:
     'font-sans text-heading-xl lg:text-desktop-heading-xl text-neutral900 mb-space-body',
   headingXXl:
     'font-slab text-heading-xxl lg:text-desktop-heading-xxl text-neutral900 mb-space-body',
-  displayLg: 'font-body text-display-lg lg:text-desktop-display-lg',
+  displayLg: 'font-sans text-display-lg lg:text-desktop-display-lg',
   displayXXXl:
     'font-slab text-display-xxxl lg:text-desktop-display-xxxl text-neutral900 mb-space-body lg:mb-16',
   mono: 'font-monospace text-body',
   /**
    * TODO: delete this variant along with {@link Label}
    */
-  label: 'font-body text-label',
-  labelXs: 'font-body text-label-xs mb-space-body',
-  labelSm: 'font-body text-label-sm mb-space-body',
-  labelMd: 'font-body text-label-md mb-space-body'
+  label: 'font-sans text-label',
+  labelXs: 'font-sans text-label-xs mb-space-body',
+  labelSm: 'font-sans text-label-sm mb-space-body',
+  labelMd: 'font-sans text-label-md mb-space-body'
 })
 
 export const Text = withDisplayName(
@@ -48,7 +48,7 @@ export const Text = withDisplayName(
       variant: TEXT_CLASSES,
       romanType: {
         serif: 'font-slab',
-        sans: 'font-body'
+        sans: 'font-sans'
       }
     }
   }),
