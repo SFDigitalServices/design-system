@@ -4,11 +4,11 @@ import { pxMap } from './utils'
 /**
  * TODO: move these values to tokens
  */
-const sansFontFamily = '"Roboto Flex", ui-sans, sans'
+const sansFontFamily = '"Roboto Flex", ui-sans-serif, sans-serif'
 export const fontFamily: ThemeConfig['fontFamily'] = {
   body: sansFontFamily,
   sans: sansFontFamily,
-  slab: '"Roboto Slab", ui-sans-serif, sans-serif',
+  slab: '"Roboto Slab", ui-serif, serif',
   monospace: '"Roboto Mono", ui-monospace, monospace'
 }
 
