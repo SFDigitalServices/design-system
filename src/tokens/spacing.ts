@@ -5,6 +5,19 @@ export default {
     value: '0',
     type: 'dimension'
   },
+  'stack-sm': {
+    value: '28px',
+    type: 'dimension'
+  },
+  'stack-md': {
+    value: '40px',
+    type: 'dimension'
+  },
+  'stack-lg': {
+    value: '60px',
+    type: 'dimension'
+  },
+  // TODO: deprecate space-*
   'space-xs': {
     value: '12',
     type: 'dimension'

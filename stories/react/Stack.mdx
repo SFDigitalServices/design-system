@@ -1,0 +1,79 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import { breakpoints, spacing } from '#src/tokens'
+import { Callout } from '../helpers'
+import * as StackStories from './Stack.stories'
+
+<Meta of={StackStories} />
+
+# Stack
+
+Stack is a visual component that sets responsive vertical margins between its
+adjacent children. It uses Tailwind's [space between] utilities and our
+`stack-*` spacing token values:
+
+Viewport | Token | Value
+:--- | :--- | :---
+Initial (mobile) | `spacing.stack-sm` | <code>{spacing['stack-sm'].value}</code>
+<code>min-width: {breakpoints.md.value}</code> | `spacing.stack-md` | <code>{spacing['stack-md'].value}</code>
+<code>min-width: {breakpoints.lg.value}</code> | `spacing.stack-lg` | <code>{spacing['stack-lg'].value}</code>
+
+<Canvas of={StackStories.Default} />
+
+<Callout>
+  Stack uses `display: flow-root` to establish is own [block formatting
+  context], which prevents margins on children from [collapsing][margins
+  collapse] and merging with the Stack's margin and those of its own siblings.
+</Callout>
+
+## Child margins
+
+Stack uses margins rather than flexbox and `gap` properties, which would
+interfere with horizontal auto margins (i.e. `mx-auto` used by [Container]). It
+sets the top margin of every child _except_ the first, and resets their bottom
+margins to zero, so those children's own vertical margins are ignored. Because
+[margins collapse], the first child's bottom margin will combine with Stack's
+spacing and the
+greater value will win.
+
+Margins can also collapse _through_ a child: if a child's first or last
+descendant has a vertical margin and the child has no padding or border on that
+edge, the descendant's margin will combine with Stack's spacing. To prevent
+this, give the child padding or a border, or make it `flow-root`.
+
+You can add classes like `*:my-0` (`& > * { margin-top: 0; margin-bottom: 0 }`)
+to the Stack component to force its children's vertical margins to zero before
+applying the Stack's spacing. This works because Tailwind's [space between]
+utilities generate selectors with higher specificity than `*:my-0`, which in
+turn comes after (and overrides) children's own margin utilities. Margins set
+with more specific selectors or `!important` (e.g. `!my-20`) will not be reset.
+
+<Canvas of={StackStories.WithMargins} />
+
+## Inline elements
+
+Inline elements generally [ignore vertical margins][inline margins]. To ensure
+consistent spacing between a Stack's children when you can't control the
+content, wrap each child in a block element (e.g. a `<div>`).
+
+<Callout variant="warning">
+  Avoid using utilities like `*:block` (`& > * { display: block }`) to force
+  children into blocks, as this can override both non-block `display` values
+  (`flex`, `grid`, `table`) and inadvertently show elements hidden with the
+  `hidden` attribute or the `hidden` utility class.
+</Callout>
+
+## Child padding
+
+Padding is generally reserved for elements with a background color and should
+not be used for spacing. Stack elements **must not** adjust padding on children
+because it may interfere with those components' own inner spacing and layout.
+
+Likewise, children without a visible boundary (a background color or image)
+should avoid using padding to add space between elements because it will
+interfere with the consistent vertical rhythm of the Stack.
+
+[block formatting context]: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Display/Block_formatting_context
+[inline margins]: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/margin#description
+[margins collapse]: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Box_model/Margin_collapsing
+[space between]: https://v3.tailwindcss.com/docs/space
+[Container]: ?path=/docs/react-container--docs
