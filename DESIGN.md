@@ -445,8 +445,8 @@ html {
 }
 
 html {
-  --font-sans: "Roboto Flex", sans-serif;
-  --font-slab: "Roboto Slab", serif;
+  --font-sans: "Roboto Flex", ui-sans-serif, sans-serif;
+  --font-slab: "Roboto Slab", ui-serif, serif;
   --typography-body: 400 16px/24px var(--font-sans);
   --typography-small: 14px/24px var(--font-sans);
   --typography-heading-xs: 300 14px/20px var(--font-sans);

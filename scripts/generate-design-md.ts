@@ -58,8 +58,8 @@ type TextStyle = {
 }
 
 const fontFamilies: Record<string, { name: string; fallbacks: string[] }> = {
-  'Roboto Flex': { name: 'sans', fallbacks: ['sans-serif'] },
-  'Roboto Slab': { name: 'slab', fallbacks: ['serif'] }
+  'Roboto Flex': { name: 'sans', fallbacks: ['ui-sans-serif', 'sans-serif'] },
+  'Roboto Slab': { name: 'slab', fallbacks: ['ui-serif', 'serif'] }
 }
 
 const ROOT_SELECTOR = 'html'
