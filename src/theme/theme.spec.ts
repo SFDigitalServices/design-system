@@ -24,7 +24,7 @@ it('generates utility values from the theme scales', async () => {
       'background-color',
       'var(--color-theme-secondary, #e9f1fe)'
     ],
-    ['gap-stack-sm', 'gap', '20px']
+    ['gap-stack-sm', 'gap', '28px']
   ]
   const result = await postcss([
     tailwindcss({

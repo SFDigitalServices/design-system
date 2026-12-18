@@ -6,7 +6,7 @@ export default {
     type: 'dimension'
   },
   'stack-sm': {
-    value: '20px',
+    value: '28px',
     type: 'dimension'
   },
   'stack-md': {
