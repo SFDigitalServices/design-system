@@ -2,7 +2,7 @@ import { Container, HeadingXl, PageHeader } from '#src/react'
 import { Stack } from '#src/react/Stack'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
-import { ALL_MODES, MockSiteHeader } from '../helpers'
+import { ALL_MODES, Callout, MockSiteHeader } from '../helpers'
 
 type StackArgs = {
   children?: ReactNode
@@ -69,13 +69,24 @@ export const WithSiteHeader: StackStory = {
 }
 
 export const WithMargins: StackStory = {
+  decorators: [
+    (Story) => (
+      <>
+        <Container>
+          <Callout variant="warning">
+            Each element in the stack below this text sets its own margins. The{' '}
+            <code>*:my-0</code> utility on the Stack resets them, and the{' '}
+            <code>space-y-</code> utility adjusts the adjacent margins with a
+            higher specificity.
+          </Callout>
+        </Container>
+        <Story />
+      </>
+    )
+  ],
   render() {
     return (
       <Stack className="*:my-0">
-        <Container as="p" className="my-16">
-          Each of these children sets its own margins. The <code>*:my-0</code>{' '}
-          utility resets them.
-        </Container>
         <Container className="my-20 bg-primary100 rounded p-20 md:p-28">
           This component sets its own margins
         </Container>

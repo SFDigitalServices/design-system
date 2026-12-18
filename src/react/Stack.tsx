@@ -1,10 +1,13 @@
 import { classed, withDisplayName } from './utils'
 
 /**
- * The Stack component arranges its children into a vertical flexbox layout with
- * responsive spacing.
+ * The Stack component adds responsive vertical margins between adjacent
+ * children.
  */
 export const Stack = withDisplayName(
-  classed('div', 'flex flex-col gap-stack-sm md:gap-stack-md lg:gap-stack-lg'),
+  classed(
+    'div',
+    'flow-root space-y-stack-sm md:space-y-stack-md lg:space-y-stack-lg'
+  ),
   'Stack'
 )
