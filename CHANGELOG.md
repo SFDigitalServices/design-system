@@ -1,3 +1,15 @@
+# v4.2.0 (Mon Dec 21 2026)
+
+#### 🚀 Enhancement
+
+- feat: DESIGN.md, semantic tokens [#183](https://github.com/SFDigitalServices/design-system/pull/183) ([@shawnbot](https://github.com/shawnbot))
+
+#### Authors: 1
+
+- Shawn Allen ([@shawnbot](https://github.com/shawnbot))
+
+---
+
 # v4.1.2 (Thu Dec 17 2026)
 
 
