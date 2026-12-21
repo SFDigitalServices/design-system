@@ -1,6 +1,7 @@
 @import '#src/css/colors.css';
 
 @tailwind base;
+@tailwind components;
 @tailwind utilities;
 @tailwind variants;
 
