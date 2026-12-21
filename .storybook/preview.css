@@ -1,5 +1,11 @@
-@import '@/src/css/colors.css';
+@import '#src/css/colors.css';
 
 @tailwind base;
 @tailwind utilities;
 @tailwind variants;
+
+@layer base {
+  body {
+    @apply bg-white;
+  }
+}

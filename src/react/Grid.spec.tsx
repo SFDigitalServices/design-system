@@ -1,8 +1,12 @@
-import React from 'react'
 import { render, screen } from '@testing-library/react'
+import React from 'react'
 import { Grid } from './Grid'
 
 describe('Grid', () => {
+  it('has the right displayName', () => {
+    expect(Grid).toHaveDisplayName('Grid')
+  })
+
   it('renders an empty grid', () => {
     render(<Grid data-testid="grid" />)
     const grid = screen.getByTestId('grid')

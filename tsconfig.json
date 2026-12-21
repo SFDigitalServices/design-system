@@ -17,15 +17,17 @@
     "moduleResolution": "bundler",
     "outDir": "dist",
     "resolveJsonModule": true,
+    "rootDir": "."
   },
   "include": [
+    ".storybook/**/*",
+    "*.config.*",
+    "jest.*.ts",
     "lib/**/*",
     "src/**/*",
-    "*.config.*",
-    "jest.setup.ts"
+    "stories/**/*"
   ],
   "exclude": [
-    "node_modules",
-    "src/formio/**/*"
+    "node_modules"
   ]
 }

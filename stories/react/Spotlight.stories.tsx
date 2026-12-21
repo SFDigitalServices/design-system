@@ -1,11 +1,11 @@
-import { Button } from '@/src/react'
-import type { SpotlightProps } from '@/src/react/Spotlight'
-import { Spotlight } from '@/src/react/Spotlight'
+import { Button } from '#src/react'
+import type { SpotlightProps } from '#src/react/Spotlight'
+import { Spotlight } from '#src/react/Spotlight'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { HEADER_IMAGES, RawHTML, mappingInput, renderImage } from '../helpers'
 import { disableArgTypes } from '../utils'
 
-import '@/src/css/components/Spotlight.css'
+import '#src/css/components/Spotlight.css'
 
 type SpotlightArgs = {
   layout: SpotlightProps['layout']

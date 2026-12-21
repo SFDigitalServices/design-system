@@ -2,7 +2,6 @@ import containerQueries from '@tailwindcss/container-queries'
 import ariaAttributes from '@thoughtbot/tailwindcss-aria-attributes'
 import type { Config } from 'tailwindcss'
 import plugin from 'tailwindcss/plugin'
-import formioPlugin from './formio/tailwind-plugin'
 import theme from './theme'
 
 // Keep in sync with the [data-theme] values in src/css/colors.css.
@@ -66,9 +65,7 @@ const preset: Partial<Config> = {
           }
         )
       }
-    ),
-    // TODO: remove
-    formioPlugin
+    )
   ],
   corePlugins: {
     container: false

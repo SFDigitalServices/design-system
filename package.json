@@ -1,6 +1,6 @@
 {
   "name": "@sfgov/design-system",
-  "version": "3.1.0",
+  "version": "4.1.2",
   "repository": "SFDigitalServices/design-system",
   "license": "MIT",
   "author": {
@@ -14,6 +14,15 @@
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "imports": {
+    "#src": "./src/index.ts",
+    "#src/react": "./src/react/index.ts",
+    "#src/react/icons": "./src/react/icons/index.ts",
+    "#src/react/*": "./src/react/*.tsx",
+    "#src/theme/*": "./src/theme/*.ts",
+    "#src/tokens": "./src/tokens/index.ts",
+    "#src/css/*": "./src/css/*"
+  },
   "files": [
     "dist"
   ],
@@ -39,27 +48,6 @@
         "default": "./dist/react/index.js"
       }
     },
-    "./formio": {
-      "import": {
-        "types": "./dist/formio/index.d.mts",
-        "default": "./dist/formio/index.mjs"
-      },
-      "require": {
-        "types": "./dist/formio/index.d.ts",
-        "default": "./dist/formio/index.js"
-      }
-    },
-    "./formio/factories": {
-      "import": {
-        "types": "./dist/formio/factories/index.d.mts",
-        "default": "./dist/formio/factories/index.mjs"
-      },
-      "require": {
-        "types": "./dist/formio/factories/index.d.ts",
-        "default": "./dist/formio/factories/index.js"
-      }
-    },
-    "./formio/formio.css": "./dist/formio/formio.css",
     "./tailwind-preset": {
       "import": {
         "types": "./dist/tailwind-preset/index.d.mts",
@@ -86,12 +74,6 @@
       "react": [
         "./dist/react/index.d.ts"
       ],
-      "formio": [
-        "./dist/formio/index.d.ts"
-      ],
-      "formio/factories": [
-        "./dist/formio/factories/index.d.ts"
-      ],
       "tailwind-preset": [
         "./dist/tailwind-preset/index.d.ts"
       ],
@@ -102,8 +84,7 @@
   },
   "scripts": {
     "build-css": "tsx node_modules/postcss-cli/index.js src/css/*.css -d dist/css",
-    "build": "npm run clean && tsup && npm run build-css && npm run build-formio-css",
-    "build-formio-css": "node scripts/build-formio-tailwind.mjs",
+    "build": "npm run clean && tsup && npm run build-css",
     "build-storybook": "storybook build",
     "chromatic": "chromatic",
     "clean": "rm -rf dist/",
@@ -112,16 +93,13 @@
     "prepublishOnly": "npm run build && npm run verify",
     "storybook": "storybook dev -p 6006",
     "test": "jest --coverage",
-    "typecheck": "tsc --noEmit --incremental false && tsc -p .storybook --noEmit --incremental false",
-    "verify": "publint --strict && attw --pack --exclude-entrypoints ./formio/formio.css ./css/colors.css",
+    "typecheck": "tsc --noEmit --incremental false",
+    "verify": "publint --strict && attw --pack --exclude-entrypoints ./css/colors.css",
     "watch": "chokidar --initial src '*.config.*' -c 'npm run build'"
   },
   "dependencies": {
-    "@formio/react": "5.3.0",
-    "@tw-classed/core": "^1.7.0",
     "@tw-classed/react": "^1.7.0",
-    "tailwind-merge": "^1.13.0",
-    "vhtml": "^2.2.0"
+    "tailwind-merge": "^1.13.0"
   },
   "peerDependencies": {
     "react": "^18.2.0",
@@ -140,9 +118,9 @@
     "@chromatic-com/storybook": "^5.6.0",
     "@eslint-react/eslint-plugin": "^5.28.8",
     "@eslint/js": "^10.0.1",
-    "@formio/choices.js": "^10.2.1",
-    "@fullhuman/postcss-purgecss": "^9.1.0",
-    "@jest/globals": "^30.5.2",
+    "@jest/globals": "^29.7.0",
+    "@mdx-js/react": "^3.1.1",
+    "@mdx-js/rollup": "^3.1.1",
     "@storybook/addon-a11y": "^10.6.7",
     "@storybook/addon-designs": "^12.0.0",
     "@storybook/addon-docs": "^10.6.7",
@@ -158,7 +136,6 @@
     "@types/jest": "^29.4.0",
     "@types/react": "18.2.0",
     "@types/testing-library__jest-dom": "^5.14.5",
-    "@types/vhtml": "^2.2.9",
     "@vitest/browser-playwright": "^5.1.0",
     "@vitest/coverage-v8": "^5.1.0",
     "auto": "^11.3.6",
@@ -167,34 +144,28 @@
     "babel-plugin-inline-import": "^3.0.0",
     "chokidar-cli": "^3.0.0",
     "chromatic": "^18.15.0",
-    "cssnano": "^7.0.6",
-    "cssnano-preset-advanced": "^7.0.6",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-import-resolver-typescript": "^4.4.5",
     "eslint-plugin-import-x": "^4.18.1",
     "eslint-plugin-storybook": "^10.6.7",
     "eslint-plugin-testing-library": "^7.16.2",
-    "formiojs": "^4.21.8",
     "globals": "^17.14.0",
-    "jest": "^29.4.1",
+    "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.4.1",
-    "jest-mock-console": "^2.0.0",
     "knip": "^6.45.1",
-    "moment": "^2.31.0",
-    "node-factory": "^0.4.2",
     "playwright": "^1.65.1",
     "postcss": "^8.5.18",
     "postcss-cli": "^12.0.0",
-    "postcss-filter-rules": "^0.8.0",
-    "postcss-import": "^16.1.0",
-    "postcss-import-url": "^7.2.0",
-    "postcss-prefix-selector": "^1.16.1",
     "prettier": "^2.8.8",
     "prettier-plugin-organize-imports": "^4.3.0",
     "publint": "^0.3.25",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "rehype-raw": "^7.0.0",
+    "rehype-slug": "^6.0.0",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
     "storybook": "^10.6.7",
     "storybook-addon-tag-badges": "^3.1.0",
     "ts-jest": "^29.0.5",

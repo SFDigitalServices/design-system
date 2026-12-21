@@ -3,6 +3,10 @@ import { QuickLink } from './QuickLink'
 import { QuickLinkSet } from './QuickLinkSet'
 
 describe('QuickLinkSet', () => {
+  it('has the right displayName', () => {
+    expect(QuickLinkSet).toHaveDisplayName('QuickLinkSet')
+  })
+
   it('renders quick links in a grid', () => {
     render(
       <QuickLinkSet>
