@@ -1,7 +1,5 @@
-import type { ComponentProps, ReactNode } from 'react'
-import { TEXT_CLASSES } from './Text'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import type { AnyComponent } from './types'
-import type { ClassifiableElement } from './utils'
 import { classed, classify, withDisplayName } from './utils'
 
 type SpotlightVariant = 'horizontal' | 'vertical' | 'background'
@@ -11,111 +9,69 @@ export type SpotlightProps = ComponentProps<typeof Wrapper> & {
   reverse?: boolean
 }
 
-// Children style themselves from the wrapper's data-layout attribute via
-// named group variants, so no runtime context is needed.
-const Wrapper = classed('div', {
-  base: [
-    'group/spotlight',
-    'flex flex-col flex-nowrap items-center p-20 gap-16 md:rounded-4 md:p-28 md:gap-28',
-    // defaults
-    'bg-theme-secondary text-primary800',
-    // themed overrides
-    'theme-teal:text-secondary800',
-    'theme-orange:text-accent800',
-    'theme-red:text-danger800',
-    'theme-green:text-success800'
-  ].join(' '),
-  variants: {
-    layout: {
-      horizontal: 'md:flex-row *:basis-1/2',
-      vertical: 'md:flex-col',
-      background: 'bg-[transparent] relative mb-28 md:flex-row *:basis-1/2'
-    },
-    reverse: {
-      true: 'md:flex-row-reverse',
-      false: ''
-    }
-  },
-  defaultProps: {
-    // @ts-expect-error data attributes are ok
-    'data-testid': 'spotlight'
-  }
-})
+const Wrapper = classed('div', 'Spotlight')
 
-const imageClass = [
-  'rounded-4 object-cover',
-  'group-data-[layout=horizontal]/spotlight:aspect-[4/3]',
-  'group-data-[layout=vertical]/spotlight:aspect-[3/1]',
-  'group-data-[layout=background]/spotlight:rounded-0 group-data-[layout=background]/spotlight:absolute group-data-[layout=background]/spotlight:top-0 group-data-[layout=background]/spotlight:left-0 group-data-[layout=background]/spotlight:size-full'
-].join(' ')
+const imageClass = 'Spotlight-image'
 
 const Content = classed('div', {
-  base: [
-    'space-y-20',
-    'group-data-[layout=vertical]/spotlight:order-2 group-data-[layout=vertical]/spotlight:w-full',
-    'group-data-[layout=background]/spotlight:relative group-data-[layout=background]/spotlight:z-10 group-data-[layout=background]/spotlight:rounded-4 group-data-[layout=background]/spotlight:p-20 md:group-data-[layout=background]/spotlight:p-28',
-    'group-data-[layout=background]/spotlight:bg-white group-data-[layout=background]/spotlight:text-black'
-  ].join(' '),
-  defaultProps: {
-    // @ts-expect-error data attributes are ok
-    'data-testid': 'spotlight-content'
-  }
+  base: 'Spotlight-content'
 })
 
-const Figure = classed(
-  'figure',
-  // the image always comes first in vertical layouts
-  'group-data-[layout=vertical]/spotlight:order-1',
-  {
-    defaultProps: {
-      // @ts-expect-error data attributes are ok
-      'data-testid': 'spotlight-figure'
-    }
-  }
-)
+const Heading = classed('h2' as AnyComponent, 'Spotlight-heading')
 
-type FigureProps = Omit<ComponentProps<typeof Figure>, 'children'> & {
-  children?: ClassifiableElement | null
+const FullWidthWrapper = classed('div', 'Spotlight')
+
+function Image({
+  attribution,
+  children: image,
+  ...rest
+}: ComponentProps<'figure'> & {
+  children?: ReactElement | null
   attribution?: ReactNode
-}
-
-const Caption = classed(
-  'figcaption',
-  'empty:hidden text-label-xs mt-[10px]',
-  'link:text-primary500 link:underline',
-  'group-data-[layout=background]/spotlight:absolute group-data-[layout=background]/spotlight:z-0 group-data-[layout=background]/spotlight:top-full group-data-[layout=background]/spotlight:left-0',
-  {
-    defaultProps: {
-      // @ts-expect-error data attributes are ok
-      'data-testid': 'spotlight-attribution'
-    }
-  }
-)
-
-function Image({ attribution, children: image, ...rest }: FigureProps) {
+}) {
   if (!image) return null
   return (
-    <Figure {...rest}>
+    <figure {...rest}>
       {classify(image, imageClass)}
-      {attribution ? <Caption>{attribution}</Caption> : null}
-    </Figure>
+      {attribution ? <figcaption>{attribution}</figcaption> : null}
+    </figure>
   )
 }
 
-const Heading = classed(
-  'h2' as AnyComponent,
-  TEXT_CLASSES.headingXl,
-  'text-inherit mb-0'
-)
-
 export const Spotlight = Object.assign(
-  function Spotlight({ layout = 'horizontal', ...rest }: SpotlightProps) {
-    return <Wrapper {...{ layout, ...rest }} data-layout={layout} />
+  function Spotlight({
+    layout = 'horizontal',
+    reverse,
+    ...rest
+  }: SpotlightProps) {
+    return (
+      <Wrapper {...rest} data-layout={layout} data-reverse={String(reverse)} />
+    )
   },
   {
     displayName: 'Spotlight',
-    Content: withDisplayName(Content, 'Spotlight.Content'),
+    Content: withDisplayName(function ContentWrapper({
+      children,
+      ...rest
+    }: ComponentProps<typeof Content>) {
+      return (
+        <Content {...rest}>
+          <div>{children}</div>
+        </Content>
+      )
+    },
+    'Spotlight.Content'),
     Heading: withDisplayName(Heading, 'Spotlight.Heading'),
-    Image: withDisplayName(Image, 'Spotlight.Image')
+    Image: withDisplayName(Image, 'Spotlight.Image'),
+    FullWidth: function FullImage({
+      children,
+      ...rest
+    }: Omit<SpotlightProps, 'layout' | 'reverse'>) {
+      return (
+        <FullWidthWrapper data-layout="full-width" {...rest}>
+          {children}
+        </FullWidthWrapper>
+      )
+    }
   }
 )

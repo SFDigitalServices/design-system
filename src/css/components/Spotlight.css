@@ -1,0 +1,95 @@
+.Spotlight {
+  @apply relative flex flex-col flex-nowrap items-center;
+  @apply p-20 gap-16;
+  @apply md:rounded-4 md:p-28 md:gap-28;
+  @apply bg-theme-secondary text-primary800;
+  @apply theme-teal:text-secondary800;
+  @apply theme-orange:text-accent800;
+  @apply theme-red:text-danger800;
+  @apply theme-green:text-success800;
+
+  &[data-layout='horizontal'] {
+    @apply md:flex-row *:basis-1/2;
+
+    &[data-reverse]:not([data-reverse='false']) {
+      @apply md:flex-row-reverse;
+    }
+  }
+
+  &[data-layout='vertical'] {
+    @apply md:flex-col;
+  }
+
+  &[data-layout='background'] {
+    @apply px-0 md:px-0 flow-root bg-[transparent] mobile:pt-[270px];
+  }
+
+  &:not([data-layout='background']) {
+    @apply container;
+  }
+
+  figure {
+    figcaption {
+      @apply empty:hidden text-label-xs mt-8;
+      @apply link:text-primary500 link:underline;
+
+      .Spotlight[data-layout='background'] & {
+        @apply sr-only;
+      }
+    }
+
+    .Spotlight[data-layout='vertical'] & {
+      @apply order-1;
+    }
+  }
+
+  img,
+  svg,
+  .Spotlight-image {
+    @apply rounded-4 object-cover;
+
+    .Spotlight[data-layout='horizontal'] & {
+      @apply aspect-[4/3];
+    }
+
+    .Spotlight[data-layout='vertical'] & {
+      @apply aspect-[3/1];
+    }
+
+    .Spotlight[data-layout='background'] & {
+      @apply rounded-0;
+      @apply mobile:absolute mobile:w-full mobile:left-0 mobile:top-0 mobile:-z-10 mobile:h-[270px];
+      @apply md:absolute md:size-full md:left-0 md:top-0 md:-z-10;
+    }
+  }
+
+  .Spotlight-content {
+    @apply space-y-20;
+
+    > div:only-child {
+      @apply space-y-20;
+    }
+
+    .Spotlight[data-layout='vertical'] & {
+      @apply order-2 w-full;
+    }
+
+    .Spotlight[data-layout='background'] & {
+      @apply container -mt-28;
+      @apply md:mt-0 md:grid md:grid-cols-2 md:gap-28;
+
+      > div:only-child {
+        @apply bg-white rounded-4 p-20 shadow-lg space-y-20 md:col-span-1;
+      }
+    }
+
+    /* insert generated content before to push the content right */
+    .Spotlight[data-layout='background'][data-reverse='true'] & {
+      @apply before:content-[""];
+    }
+  }
+
+  .Spotlight-heading {
+    @apply font-slab text-heading-xl lg:text-desktop-heading-xl;
+  }
+}

@@ -1,10 +1,10 @@
 import type { ThemeConfig } from 'tailwindcss/types/config'
 import { colors } from './colors'
 import { screens } from './screens'
-import * as typography from './typography'
 import spacing from './space'
-import width from './width'
+import * as typography from './typography'
 import { pxMap } from './utils'
+import width from './width'
 
 // available column grid templates
 const gridColumns = [1, 2, 3, 4, 6, 12]
@@ -17,7 +17,10 @@ const gridRowSpans = gridRows
 
 const theme: Partial<ThemeConfig> = {
   colors,
-  screens,
+  screens: {
+    ...screens,
+    mobile: { max: `calc(${screens.md} - 1px)` }
+  },
   spacing, // TODO [>=3]: add line heights to spacing scale
   ...typography,
   borderColor: {
