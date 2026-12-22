@@ -1,14 +1,9 @@
-import { Button } from '#src/react'
+import { Button, Container } from '#src/react'
 import type { SpotlightProps } from '#src/react/Spotlight'
 import { Spotlight } from '#src/react/Spotlight'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import {
-  HEADER_IMAGES,
-  RawHTML,
-  mappingInput,
-  renderImage,
-  withContainer
-} from '../helpers'
+import { HEADER_IMAGES, RawHTML, mappingInput, renderImage } from '../helpers'
+import { disableArgTypes } from '../utils'
 
 type SpotlightArgs = {
   layout: SpotlightProps['layout']
@@ -38,11 +33,7 @@ const meta: Meta<SpotlightArgs> = {
     },
     reverse: {
       name: 'Reverse layout',
-      type: 'boolean',
-      if: {
-        arg: 'layout',
-        eq: 'horizontal'
-      }
+      type: 'boolean'
     },
     heading: {
       name: 'Heading'
@@ -66,7 +57,13 @@ const meta: Meta<SpotlightArgs> = {
       }
     }
   },
-  decorators: [withContainer()],
+  decorators: [
+    (Story) => (
+      <Container>
+        <Story />
+      </Container>
+    )
+  ],
   parameters: {
     design: {
       type: 'figma',
@@ -79,10 +76,30 @@ export default meta
 
 type SpotlightStory = StoryObj<typeof meta>
 
+export const Default: SpotlightStory = {
+  render({ layout, heading, image, attribution, text, buttonText, reverse }) {
+    return (
+      <Spotlight layout={layout} reverse={reverse}>
+        <Spotlight.Image attribution={<RawHTML>{attribution}</RawHTML>}>
+          {renderImage(image)}
+        </Spotlight.Image>
+        <Spotlight.Content>
+          <Spotlight.Heading>{heading}</Spotlight.Heading>
+          <RawHTML>{text}</RawHTML>
+          <Button as="a" href="#">
+            {buttonText}
+          </Button>
+        </Spotlight.Content>
+      </Spotlight>
+    )
+  }
+}
+
 export const Horizontal: SpotlightStory = {
   args: {
     layout: 'horizontal'
   },
+  argTypes: disableArgTypes('layout'),
   parameters: {
     design: {
       url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=21350-18970&t=LMd4lY2daXmnZdtS-0'
@@ -96,9 +113,7 @@ export const Horizontal: SpotlightStory = {
         </Spotlight.Image>
         <Spotlight.Content>
           <Spotlight.Heading>{heading}</Spotlight.Heading>
-          <p>
-            <RawHTML>{text}</RawHTML>
-          </p>
+          <RawHTML>{text}</RawHTML>
           <Button as="a" href="#">
             {buttonText}
           </Button>
@@ -109,17 +124,7 @@ export const Horizontal: SpotlightStory = {
 }
 
 export const Reverse: SpotlightStory = {
-  args: {
-    layout: 'horizontal'
-  },
-  argTypes: {
-    layout: {
-      table: { disable: true }
-    },
-    reverse: {
-      table: { disable: true }
-    }
-  },
+  argTypes: disableArgTypes('reverse'),
   parameters: {
     design: {
       url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=21350-18970&t=LMd4lY2daXmnZdtS-0'
@@ -134,9 +139,7 @@ export const Reverse: SpotlightStory = {
           </Spotlight.Image>
           <Spotlight.Content>
             <Spotlight.Heading>{heading}</Spotlight.Heading>
-            <p>
-              <RawHTML>{text}</RawHTML>
-            </p>
+            <RawHTML>{text}</RawHTML>
             <Button as="a" href="#">
               {buttonText}
             </Button>
@@ -148,9 +151,7 @@ export const Reverse: SpotlightStory = {
           </Spotlight.Image>
           <Spotlight.Content>
             <Spotlight.Heading>{heading}</Spotlight.Heading>
-            <p>
-              <RawHTML>{text}</RawHTML>
-            </p>
+            <RawHTML>{text}</RawHTML>
             <Button as="a" href="#">
               {buttonText}
             </Button>
@@ -162,13 +163,7 @@ export const Reverse: SpotlightStory = {
 }
 
 export const Vertical: SpotlightStory = {
-  argTypes: {
-    reverse: {
-      table: {
-        disable: true
-      }
-    }
-  },
+  argTypes: disableArgTypes('layout'),
   parameters: {
     design: {
       url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=21350-18984&t=LMd4lY2daXmnZdtS-0'
@@ -182,9 +177,7 @@ export const Vertical: SpotlightStory = {
         </Spotlight.Image>
         <Spotlight.Content>
           <Spotlight.Heading>{heading}</Spotlight.Heading>
-          <p>
-            <RawHTML>{text}</RawHTML>
-          </p>
+          <RawHTML>{text}</RawHTML>
           <Button as="a" href="#">
             {buttonText}
           </Button>
@@ -202,11 +195,7 @@ export const VerticalReversed: SpotlightStory = {
   },
   argTypes: {
     ...Vertical.argTypes,
-    reverse: {
-      table: {
-        disable: true
-      }
-    }
+    ...disableArgTypes('reverse')
   },
   parameters: Vertical.parameters,
   render({ heading, image, attribution, text, buttonText }) {
@@ -214,9 +203,7 @@ export const VerticalReversed: SpotlightStory = {
       <Spotlight layout="vertical">
         <Spotlight.Content>
           <Spotlight.Heading>{heading}</Spotlight.Heading>
-          <p>
-            <RawHTML>{text}</RawHTML>
-          </p>
+          <RawHTML>{text}</RawHTML>
           <Button as="a" href="#">
             {buttonText}
           </Button>
@@ -230,22 +217,18 @@ export const VerticalReversed: SpotlightStory = {
 }
 
 export const Background: SpotlightStory = {
-  args: {
-    layout: 'background'
-  },
+  argTypes: disableArgTypes('layout'),
   parameters: {
     design: {
       url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=23495-101769&t=LMd4lY2daXmnZdtS-0'
     }
   },
-  render({ layout, heading, image, attribution, text, buttonText, reverse }) {
+  render({ heading, image, attribution, text, buttonText, reverse }) {
     return (
-      <Spotlight layout={layout} reverse={reverse}>
+      <Spotlight layout="background" reverse={reverse}>
         <Spotlight.Content>
           <Spotlight.Heading>{heading}</Spotlight.Heading>
-          <p>
-            <RawHTML>{text}</RawHTML>
-          </p>
+          <RawHTML>{text}</RawHTML>
           <Button as="a" href="#">
             {buttonText}
           </Button>
@@ -258,68 +241,20 @@ export const Background: SpotlightStory = {
   }
 }
 
-export const NoImage: SpotlightStory = {
-  args: {
-    layout: 'vertical'
-  },
-  argTypes: {
-    image: {
-      table: { disable: true }
-    },
-    attribution: {
-      table: { disable: true }
-    },
-    layout: {
-      table: { disable: true }
-    }
-  },
+export const VerticalNoImage: SpotlightStory = {
+  argTypes: disableArgTypes('image', 'attribution', 'layout'),
   parameters: {
     design: {
       url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=21350-19009&t=LMd4lY2daXmnZdtS-0'
     }
   },
-  render({ layout, heading, text, buttonText, reverse }) {
+  render({ heading, text, buttonText, reverse }) {
     return (
-      <Spotlight layout={layout} reverse={reverse}>
+      <Spotlight layout="vertical" reverse={reverse}>
         <Spotlight.Content>
           <Spotlight.Heading>{heading}</Spotlight.Heading>
-          <p>
-            <RawHTML>{text}</RawHTML>
-          </p>
+          <RawHTML>{text}</RawHTML>
           <Button as="a" href="#">
-            {buttonText}
-          </Button>
-        </Spotlight.Content>
-      </Spotlight>
-    )
-  }
-}
-
-export const BlackTheme: SpotlightStory = {
-  args: {
-    text: [
-      'Note: this story sets <code>data-theme="black"</code> on the element',
-      'directly, so the Theme toolbar menu has no effect.'
-    ].join(' ')
-  },
-  parameters: {
-    design: {
-      url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=21350-19073&t=LMd4lY2daXmnZdtS-0'
-    }
-  },
-  render({ layout, heading, text, image, attribution, buttonText, reverse }) {
-    return (
-      <Spotlight data-theme="black" layout={layout} reverse={reverse}>
-        <Spotlight.Image attribution={<RawHTML>{attribution}</RawHTML>}>
-          {renderImage(image)}
-        </Spotlight.Image>
-        <Spotlight.Content>
-          <Spotlight.Heading>{heading}</Spotlight.Heading>
-          <p>
-            <RawHTML>{text}</RawHTML>
-          </p>
-          {/* note the button variant here */}
-          <Button variant="secondary" as="a" href="#">
             {buttonText}
           </Button>
         </Spotlight.Content>
