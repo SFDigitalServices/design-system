@@ -1,3 +1,81 @@
+# v4.2.0 (Mon Dec 21 2026)
+
+#### 🚀 Enhancement
+
+- feat: DESIGN.md, semantic tokens [#183](https://github.com/SFDigitalServices/design-system/pull/183) ([@shawnbot](https://github.com/shawnbot))
+
+#### Authors: 1
+
+- Shawn Allen ([@shawnbot](https://github.com/shawnbot))
+
+---
+
+# v4.1.2 (Thu Dec 17 2026)
+
+
+
+---
+
+# v4.1.1 (Wed Dec 09 2026)
+
+#### 🐛 Bug Fix
+
+- fix: ImageHeader horizontal spacing [#178](https://github.com/SFDigitalServices/design-system/pull/178) ([@shawnbot](https://github.com/shawnbot))
+
+#### Authors: 1
+
+- Shawn Allen ([@shawnbot](https://github.com/shawnbot))
+
+---
+
+# v4.1.0 (Mon Dec 07 2026)
+
+#### 🚀 Enhancement
+
+- feat: give all React components a display name [#188](https://github.com/SFDigitalServices/design-system/pull/188) ([@shawnbot](https://github.com/shawnbot))
+
+#### Authors: 1
+
+- Shawn Allen ([@shawnbot](https://github.com/shawnbot))
+
+---
+
+# v4.0.3 (Mon Dec 07 2026)
+
+
+
+---
+
+# v4.0.2 (Fri Dec 04 2026)
+
+
+
+---
+
+# v4.0.1 (Thu Dec 03 2026)
+
+
+
+---
+
+# v4.0.0 (Mon Nov 30 2026)
+
+#### 💥 Breaking Change
+
+- BREAKING: remove formio export, LINK_COLOR_CLASSES, formio-specific Tailwind utilities [#181](https://github.com/SFDigitalServices/design-system/pull/181) ([@shawnbot](https://github.com/shawnbot))
+
+#### Authors: 1
+
+- Shawn Allen ([@shawnbot](https://github.com/shawnbot))
+
+---
+
+# v3.1.1 (Tue Nov 24 2026)
+
+
+
+---
+
 # v3.1.0 (Fri Nov 20 2026)
 
 #### 🚀 Enhancement

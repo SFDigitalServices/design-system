@@ -1,5 +1,5 @@
-import type { ButtonProps } from '@/src/react/Button'
-import { Button } from '@/src/react/Button'
+import type { ButtonProps } from '#src/react/Button'
+import { Button } from '#src/react/Button'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { withContainer } from '../helpers'
 
@@ -77,7 +77,7 @@ export const Link: ButtonStory = {
 
 export const LinkTag: ButtonStory = {
   args: {
-    // @ts-expect-error derp
+    // @ts-expect-error as isn't in the literal typed props
     as: 'a',
     href: '#',
     variant: 'link'

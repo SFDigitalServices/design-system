@@ -1,9 +1,13 @@
-import React from 'react'
 import { render, screen } from '@testing-library/react'
+import React from 'react'
 import { Tile } from './Tile'
 import { TileSet } from './TileSet'
 
 describe('TileSet', () => {
+  it('has the right displayName', () => {
+    expect(TileSet).toHaveDisplayName('TileSet')
+  })
+
   it('renders the children in a container', () => {
     render(
       <TileSet>

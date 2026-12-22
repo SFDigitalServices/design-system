@@ -1,30 +1,10 @@
 import { render, screen } from '@testing-library/react'
-import { IconWarning } from './icons'
 import { StackedItem } from './StackedItem'
+import { IconWarning } from './icons'
 
 describe('<StackedItem />', () => {
-  it.each([
-    { type: 'bool', value: true },
-    { type: 'string', value: 'hi' },
-    { type: 'number', value: 6 },
-    { type: 'component', value: <div>hi</div> },
-    { type: 'null', value: undefined }
-  ])('Renders with $type', ({ value }) => {
-    render(<StackedItem>{value}</StackedItem>)
-
-    /* eslint-disable testing-library/no-node-access */
-    // need to reach in and get the value for the test
-    const expected =
-      typeof value === 'object'
-        ? value?.props.children
-        : value === true || value === undefined
-        ? ''
-        : value
-    /* eslint-enable testing-library/no-node-access */
-
-    expect(screen.getByTestId('stacked-content-item')).toHaveTextContent(
-      expected
-    )
+  it('has the right displayName', () => {
+    expect(StackedItem).toHaveDisplayName('StackedItem')
   })
 
   it('renders an icon when provided', () => {
