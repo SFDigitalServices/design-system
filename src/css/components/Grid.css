@@ -1,0 +1,3 @@
+.Grid {
+  @apply grid grid-cols-6 md:grid-cols-12 gap-20 md:gap-28;
+}

@@ -1,0 +1,75 @@
+.Button {
+  @apply font-sans font-medium text-label-xs;
+  @apply px-16;
+  @apply inline-flex items-center justify-center gap-8 shrink-0;
+  @apply cursor-pointer;
+  /**
+   * The 3px transparent border is the white "gap" in the focus state. The
+   * background is clipped to the padding box so that the border never shows
+   * the fill, and the radius is increased by the border width so that the
+   * visible fill keeps the `rounded-md` corner radius.
+   */
+  @apply border-transparent border-solid border-md bg-clip-padding;
+  border-radius: calc(theme('borderRadius.md') + theme('borderWidth.md'));
+  @apply disabled:!text-neutral300 disabled:!bg-neutral100;
+
+  /* The outline (focus ring) is drawn directly outside the white border. */
+  @apply focus-visible:border-white;
+  @apply focus-visible:outline focus-visible:outline-md focus-visible:outline-offset-0 focus-visible:outline-primary500;
+
+  /**
+   * Set the minimum interactive ("target") size, accounting for the 3px border
+   * width applied by `border-md`. The border is transparent initially (and
+   * visible on hover/focus), but contributes to the element's interactive area.
+   * https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html
+   */
+  @apply min-w-40 min-h-40;
+
+  &:has(svg:only-child) {
+    @apply size-40 p-0;
+  }
+
+  &.Button-primary {
+    @apply text-white bg-primary500;
+    @apply hover:text-white hover:bg-primary800;
+    @apply focus:text-white focus:bg-primary800;
+  }
+
+  &.Button-secondary {
+    @apply text-primary700 bg-primary100;
+    @apply hover:text-primary900 hover:bg-primary200;
+    @apply focus:text-primary900 focus:bg-primary200;
+  }
+
+  &.Button-tertiary {
+    /**
+     * An inset shadow draws the 1px line just inside the border, so that it
+     * sits inside the white gap when focused and doesn't compete with the
+     * focus outline. (Tailwind's `ring-inset` would add a 3px ring offset
+     * because our theme's ringOffsetWidth.DEFAULT is 3px.)
+     */
+    box-shadow: inset 0 0 0 1px theme('colors.primary600');
+    @apply text-primary600 bg-white;
+    @apply hover:text-primary600 hover:bg-primary100;
+    @apply focus:text-primary600 focus:bg-primary100;
+    @apply disabled:!bg-white;
+
+    &:disabled {
+      box-shadow: inset 0 0 0 1px theme('colors.neutral300');
+    }
+  }
+
+  &.Button-link {
+    @apply font-bold text-body;
+    @apply p-8;
+    @apply bg-transparent underline;
+    @apply text-primary600;
+    @apply hover:text-primary700;
+    @apply focus:text-primary700;
+  }
+
+  &.Button-lg {
+    @apply py-16;
+    @apply text-label-sm;
+  }
+}

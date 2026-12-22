@@ -19,8 +19,6 @@ const Content = classed('div', {
 
 const Heading = classed('h2' as AnyComponent, 'Spotlight-heading')
 
-const FullWidthWrapper = classed('div', 'Spotlight')
-
 function Image({
   attribution,
   children: image,
@@ -62,16 +60,6 @@ export const Spotlight = Object.assign(
     },
     'Spotlight.Content'),
     Heading: withDisplayName(Heading, 'Spotlight.Heading'),
-    Image: withDisplayName(Image, 'Spotlight.Image'),
-    FullWidth: function FullImage({
-      children,
-      ...rest
-    }: Omit<SpotlightProps, 'layout' | 'reverse'>) {
-      return (
-        <FullWidthWrapper data-layout="full-width" {...rest}>
-          {children}
-        </FullWidthWrapper>
-      )
-    }
+    Image: withDisplayName(Image, 'Spotlight.Image')
   }
 )

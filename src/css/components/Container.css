@@ -1,0 +1,5 @@
+.Container {
+  @apply mx-20 max-w-xl;
+  @apply md:mx-28 lg:mx-96 xl:mx-auto;
+  /* @apply @md:!mx-28 @lg:!mx-96 @xl:!mx-auto; */
+}

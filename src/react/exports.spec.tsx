@@ -33,6 +33,7 @@ describe('/react exports', () => {
       'PageHeader',
       'QuickLink',
       'QuickLinkSet',
+      'Spotlight',
       'StackedContainer',
       'StackedItem',
       'Text',
@@ -61,27 +62,6 @@ describe('/react exports', () => {
   })
 
   describe('constants', () => {
-    it('BUTTON_VARIANTS', () => {
-      expect(symbols.BUTTON_VARIANTS).toEqual(
-        expect.objectContaining({
-          base: expect.any(String),
-          variants: {
-            variant: {
-              large: expect.any(String),
-              primary: expect.any(String),
-              secondary: expect.any(String),
-              tertiary: expect.any(String),
-              link: expect.any(String)
-            },
-            block: {
-              true: expect.any(String),
-              false: expect.any(String)
-            }
-          }
-        })
-      )
-    })
-
     it('TEXT_CLASSES', () => {
       expect(symbols.TEXT_CLASSES).toEqual(
         expect.objectContaining({

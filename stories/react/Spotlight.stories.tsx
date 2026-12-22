@@ -5,8 +5,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { HEADER_IMAGES, RawHTML, mappingInput, renderImage } from '../helpers'
 import { disableArgTypes } from '../utils'
 
-import '#src/css/components/Spotlight.css'
-
 type SpotlightArgs = {
   layout: SpotlightProps['layout']
   reverse?: boolean
@@ -65,7 +63,14 @@ const meta: Meta<SpotlightArgs> = {
       type: 'figma',
       url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=21350-18949&t=LMd4lY2daXmnZdtS-0'
     }
-  }
+  },
+  decorators: [
+    (Story) => (
+      <div className="@container">
+        <Story />
+      </div>
+    )
+  ]
 }
 
 export default meta
