@@ -29,7 +29,23 @@ const preview: Preview = {
       // 'todo' - show a11y violations in the test UI only
       // 'error' - fail CI on a11y violations
       // 'off' - skip a11y checks entirely
-      test: 'todo'
+      test: 'todo',
+      // Optional: Set to 'error' to fail CI/Vitest builds on violations (default is 'todo')
+      options: {
+        runOnly: {
+          type: 'tag',
+          values: [
+            'wcag2a',
+            'wcag2aa',
+            'wcag2aaa',
+            'wcag21a',
+            'wcag21aa',
+            'wcag21aaa',
+            'wcag22aa',
+            'best-practice'
+          ]
+        }
+      }
     },
     controls: {
       /**
