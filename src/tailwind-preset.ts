@@ -1,8 +1,17 @@
 import containerQueries from '@tailwindcss/container-queries'
 import ariaAttributes from '@thoughtbot/tailwindcss-aria-attributes'
+import { parse } from 'postcss'
+import { objectify } from 'postcss-js'
 import type { Config } from 'tailwindcss'
 import plugin from 'tailwindcss/plugin'
 import theme from './theme'
+
+import Button from './css/components/Button.css'
+import Container from './css/components/Container.css'
+import Grid from './css/components/Grid.css'
+import Spotlight from './css/components/Spotlight.css'
+
+const COMPONENT_CSS = [Button, Container, Grid, Spotlight]
 
 // Keep in sync with the [data-theme] values in src/css/colors.css.
 const THEMES = ['blue', 'teal', 'orange', 'green', 'pink', 'brown', 'red']
@@ -15,25 +24,10 @@ const preset: Partial<Config> = {
     plugin(
       ({ addComponents, addUtilities, addVariant, matchVariant, theme }) => {
         addVariant('link', '& a')
-        const mq = (screen: string) =>
-          `@media (min-width: ${theme<string>(`screens.${screen}`)})`
 
-        addComponents({
-          '.container': {
-            marginLeft: theme<string>('spacing.20'),
-            marginRight: theme<string>('spacing.20'),
-            maxWidth: theme<string>('maxWidth.xl'),
-            [mq('md')]: {
-              marginLeft: theme<string>('spacing.28'),
-              marginRight: theme<string>('spacing.28')
-            },
-            [mq('lg')]: {
-              marginLeft: theme<string>('spacing.96'),
-              marginRight: theme<string>('spacing.96')
-            },
-            [mq('xl')]: { marginLeft: 'auto', marginRight: 'auto' }
-          }
-        })
+        for (const componentCss of COMPONENT_CSS) {
+          addComponents(objectify(parse(componentCss)))
+        }
 
         addUtilities({
           '.outline-focus': {
@@ -66,10 +60,7 @@ const preset: Partial<Config> = {
         )
       }
     )
-  ],
-  corePlugins: {
-    container: false
-  }
+  ]
 }
 
 export default preset
