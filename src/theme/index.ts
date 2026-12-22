@@ -1,10 +1,10 @@
 import type { ThemeConfig } from 'tailwindcss/types/config'
+import { borderRadius, borderWidth } from './borders'
 import { colors } from './colors'
 import { screens } from './screens'
-import * as typography from './typography'
 import spacing from './space'
+import * as typography from './typography'
 import width from './width'
-import { pxMap } from './utils'
 
 // available column grid templates
 const gridColumns = [1, 2, 3, 4, 6, 12]
@@ -16,27 +16,31 @@ const gridRows = [1, 2, 3]
 const gridRowSpans = gridRows
 
 const theme: Partial<ThemeConfig> = {
-  colors,
-  screens,
-  spacing, // TODO [>=3]: add line heights to spacing scale
-  ...typography,
-  borderColor: {
-    current: 'currentColor',
+  colors: {
+    transparent: 'transparent',
     ...colors
   },
+  screens: {
+    ...screens,
+    mobile: { max: `calc(${screens.md} - 1px)` }
+  },
+  spacing, // TODO [>=3]: add line heights to spacing scale
+  ...typography,
   textColor: {
     inherit: 'inherit',
     ...colors // TODO [>=3]: remove this in favor of only textColor
   },
-  borderRadius: {
-    DEFAULT: '8px',
-    full: '100%',
-    ...pxMap([0, 2, 4])
+  borderColor: {
+    current: 'currentColor',
+    transparent: 'transparent',
+    ...colors
   },
-  borderWidth: {
-    DEFAULT: '3px',
-    ...pxMap([0, 1, 2, 3])
-  },
+  borderRadius,
+  borderWidth,
+  outlineWidth: borderWidth,
+  ringColor: ({ theme }) => theme('borderColor'),
+  ringOffsetWidth: borderWidth,
+  ringWidth: borderWidth,
   gap: {
     ...spacing
   },

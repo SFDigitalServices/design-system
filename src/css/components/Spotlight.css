@@ -1,0 +1,100 @@
+.Spotlight {
+  @apply font-sans;
+  @apply relative flex flex-col flex-nowrap items-center;
+  @apply p-20 gap-16;
+  @apply md:rounded-4 md:p-28 md:gap-28;
+  @apply bg-theme-secondary text-primary800;
+  @apply theme-teal:text-secondary800;
+  @apply theme-orange:text-accent800;
+  @apply theme-red:text-danger800;
+  @apply theme-green:text-success800;
+
+  /*
+   * Layout-specific child styles live under &[data-layout=...] so that
+   * flattened nesting (e.g. postcss-nested) produces valid selectors.
+   */
+  &[data-layout='horizontal'] {
+    @apply md:flex-row *:basis-1/2;
+
+    &[data-reverse='true'] {
+      @apply md:flex-row-reverse;
+    }
+
+    img,
+    .Spotlight-image {
+      @apply aspect-[4/3];
+    }
+  }
+
+  &[data-layout='vertical'] {
+    @apply md:flex-col;
+
+    figure {
+      @apply order-1;
+    }
+
+    img,
+    .Spotlight-image {
+      @apply aspect-[3/1];
+    }
+
+    .Spotlight-content {
+      @apply order-2 w-full;
+    }
+  }
+
+  &[data-layout='background'] {
+    @apply px-0 md:px-0 flow-root bg-[transparent] mobile:pt-[270px];
+
+    figcaption {
+      @apply sr-only;
+    }
+
+    img,
+    .Spotlight-image {
+      @apply rounded-0;
+      @apply mobile:absolute mobile:w-full mobile:left-0 mobile:top-0 mobile:-z-10 mobile:h-[270px];
+      @apply md:absolute md:size-full md:left-0 md:top-0 md:-z-10;
+    }
+
+    .Spotlight-content {
+      @apply Container -mt-28;
+      @apply md:mt-0 md:grid md:grid-cols-2 md:gap-28;
+
+      > div:only-child {
+        @apply bg-white rounded-4 p-20 shadow-lg space-y-20 md:col-span-1;
+      }
+    }
+
+    /* insert generated content before to push the content right */
+    &[data-reverse='true'] .Spotlight-content {
+      @apply before:content-[""];
+    }
+  }
+
+  &:not([data-layout='background']) {
+    @apply Container;
+  }
+
+  figure figcaption {
+    @apply empty:hidden text-label-xs mt-8;
+    @apply link:text-primary500 link:underline;
+  }
+
+  img,
+  .Spotlight-image {
+    @apply rounded-4 object-cover;
+  }
+
+  .Spotlight-content {
+    @apply space-y-20;
+
+    > div:only-child {
+      @apply space-y-20;
+    }
+  }
+
+  .Spotlight-heading {
+    @apply font-slab text-heading-xl lg:text-desktop-heading-xl;
+  }
+}

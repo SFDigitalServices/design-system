@@ -1,5 +1,6 @@
 export * from './Callout'
 export * from './MockSiteHeader'
+export * from './RawHTML'
 export * from './decorators'
 export * from './modes'
 export * from './shared-args'

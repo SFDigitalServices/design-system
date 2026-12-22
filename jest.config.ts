@@ -29,6 +29,7 @@ export default {
   testPathIgnorePatterns: ['/browser/', '/dist/'],
   transform: {
     '^.+\\.(t|j)sx?$': 'ts-jest',
-    '.*\\.mjs$': 'babel-jest'
+    '.*\\.mjs$': 'babel-jest',
+    '\\.css$': '<rootDir>/lib/jest-css-text-transform.js'
   }
 } satisfies Config

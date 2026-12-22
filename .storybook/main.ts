@@ -22,8 +22,10 @@ const config: StorybookConfig = {
     '@storybook/addon-a11y',
     '@storybook/addon-docs',
     '@storybook/addon-designs',
+    '@storybook/addon-links',
     '@storybook/addon-mcp',
-    'storybook-addon-tag-badges'
+    'storybook-addon-tag-badges',
+    'storybook-addon-pseudo-states'
   ],
   framework: '@storybook/react-vite',
   // addon-docs only compiles *.mdx, so compile *.md imports as plain Markdown.

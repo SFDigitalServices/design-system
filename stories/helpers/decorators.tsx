@@ -8,7 +8,7 @@ export function withContainer(
   props?: ComponentProps<typeof PaddedContainer>
 ): Decorator {
   return (Story) => (
-    <PaddedContainer {...props}>
+    <PaddedContainer relative {...props}>
       <Story />
     </PaddedContainer>
   )
