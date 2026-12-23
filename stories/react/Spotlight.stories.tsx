@@ -2,6 +2,8 @@ import { Button, Container } from '#src/react'
 import type { SpotlightProps } from '#src/react/Spotlight'
 import { Spotlight } from '#src/react/Spotlight'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import kitty from '../../.storybook/images/kitty.jpg'
+import puppy from '../../.storybook/images/puppy.jpg'
 import { HEADER_IMAGES, RawHTML, mappingInput, renderImage } from '../helpers'
 import { disableArgTypes } from '../utils'
 
@@ -17,9 +19,8 @@ type SpotlightArgs = {
 
 const IMAGES = {
   ...HEADER_IMAGES,
-  bunnies:
-    'https://media.api.sf.gov/original_images/Sofie__Her_Friend_A416659_EL_07_DHtxrJw.jpg',
-  kitty: 'https://media.api.sf.gov/original_images/Louie_A321423_DO_03X.jpg'
+  kitty,
+  puppy
 }
 
 const meta: Meta<SpotlightArgs> = {
@@ -193,8 +194,8 @@ export const VerticalImagePosition: SpotlightStory = {
 export const Background: SpotlightStory = {
   args: {
     layout: 'background',
-    imagePosition: 'left',
-    image: 'bunnies',
+    imagePosition: 'right',
+    image: 'kitty',
     heading: 'Volunteer with SFACC',
     text: 'Make a difference for animals in need. Find a volunteer role that fits your schedule, from animal care to transport and outreach. We welcome corporate groups, too!',
     buttonText: 'Apply to volunteer'

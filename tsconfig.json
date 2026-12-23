@@ -25,7 +25,8 @@
     "lib/**/*",
     "scripts/*.ts",
     "src/**/*",
-    "stories/**/*"
+    "stories/**/*",
+    ".storybook/images.d.ts"
   ],
   "exclude": [
     "node_modules"

@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import { GridIcon, PaintBrushIcon } from '@storybook/icons'
 // The manager bundler compiles JSX to React.createElement, so React must be in scope.
 import React, { useCallback, useEffect } from 'react'
