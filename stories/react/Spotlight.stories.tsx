@@ -15,6 +15,13 @@ type SpotlightArgs = {
   attribution?: string
 }
 
+const IMAGES = {
+  ...HEADER_IMAGES,
+  bunnies:
+    'https://media.api.sf.gov/original_images/Sofie__Her_Friend_A416659_EL_07_DHtxrJw.jpg',
+  kitty: 'https://media.api.sf.gov/original_images/Louie_A321423_DO_03X.jpg'
+}
+
 const meta: Meta<SpotlightArgs> = {
   args: {
     layout: 'horizontal',
@@ -43,7 +50,7 @@ const meta: Meta<SpotlightArgs> = {
     image: {
       name: 'Image',
       type: 'string',
-      ...mappingInput(HEADER_IMAGES)
+      ...mappingInput(IMAGES)
     },
     imagePosition: {
       name: 'Image position',
@@ -186,7 +193,11 @@ export const VerticalImagePosition: SpotlightStory = {
 export const Background: SpotlightStory = {
   args: {
     layout: 'background',
-    imagePosition: 'left'
+    imagePosition: 'left',
+    image: 'bunnies',
+    heading: 'Volunteer with SFACC',
+    text: 'Make a difference for animals in need. Find a volunteer role that fits your schedule, from animal care to transport and outreach. We welcome corporate groups, too!',
+    buttonText: 'Apply to volunteer'
   },
   argTypes: disableArgTypes('layout'),
   parameters: {
