@@ -11,31 +11,38 @@ a variety of layouts and color themes. This is a [compound component] with a
 minimal props API:
 
 - `<Spotlight>` is the container component, which receives the `layout` and
-  `reverse` props, and any other HTML attributes (including `data-theme` for
-  branding)
+  `imagePosition` props, and any other HTML attributes (including `data-theme`
+  for branding)
 - `<Spotlight.Content>` wraps the heading, text content, and call to action
   button. Spacing between elements is handled here. Avoid setting margins on its
   children.
 - `<Spotlight.Heading>` renders the spotlight heading styles as an `<h2>` by
-  default. You can modify the heading level with the `as` prop, e.g. `as="h3"`.
+  default. You may modify the heading level with the `as` prop, e.g. `as="h3"`.
 - `<Spotlight.Image>` renders a `<figure>` element and `<figcaption>` containing
-  the `attribution` content. It takes a single child—typically an `<img>`—which
-  must render the `className` prop to style it properly.
+  the `attribution` content. It takes a single child (typically an `<img>`)
+  which **must** render the `className` prop to style it properly.
+
+<Callout variant="warning">
+  Spotlights should always be wrapped in a [Container] to constrain their
+  horizontal width and for consistent alignment with other page elements.
+</Callout>
 
 ```tsx
-import { Spotlight, Button } from '@sfgov/design-system/react'
+import { Spotlight, Container, Button } from '@sfgov/design-system/react'
 
 export default () => (
-  <Spotlight>
-    <Spotlight.Content>
-      <Spotlight.Heading>This is the heading</Spotlight.Heading>
-      <p>This is the content.</p>
-      <Button>Call to action</Button>
-    </Spotlight.Content>
-    <Spotlight.Image attribution="A cool image">
-      <img src="..." alt="" />
-    </Spotlight.Image>
-  </Spotlight>
+  <Container>
+    <Spotlight>
+      <Spotlight.Content>
+        <Spotlight.Heading>This is the heading</Spotlight.Heading>
+        <p>This is the content.</p>
+        <Button>Call to action</Button>
+      </Spotlight.Content>
+      <Spotlight.Image attribution="A cool image">
+        <img src="..." alt="The image description" />
+      </Spotlight.Image>
+    </Spotlight>
+  </Container>
 )
 ```
 
@@ -46,17 +53,18 @@ by side on medium viewports or wider.
 
 <Canvas of={SpotlightStories.Horizontal} />
 
-You can render the content and image in any order. Their _display_ order is
-determined by the `reverse` prop: Without it (or with `reverse={false}`), the
-image is on the left; with `reverse`/`reverse={true}`, it's on the right:
+You can pass the content and image in any order. Their _display_ order is
+determined by the `imagePosition` prop: `left` is the default, and `right` swaps
+them.
 
-<Canvas of={SpotlightStories.Reverse} />
+<Canvas of={SpotlightStories.ImagePosition} />
 
 ## Vertical layout
 
-`layout="vertical"` (referred to as "full" image alignment in the CMS) is better
-suited for wide images, and positions the content after the image regardless of
-child order (the `reverse` prop has no effect on this layout):
+`layout="vertical"` (referred to as "full" image alignment in the sf.gov CMS) is
+better suited for wide images, and positions the content after the image
+regardless of child order (the `imagePosition` prop has no effect on this
+layout):
 
 <Canvas of={SpotlightStories.Vertical} />
 
@@ -68,12 +76,47 @@ viewports, background layouts fill the viewport width with the image and reveal
 the _top_ half of the image, with the content overlapping the bottom half and
 extending below with a box shadow.
 
+On larger viewports, the image fills the height of the spotlight (determined by
+the content height) and positions the content on either side, revealing one half
+of the image on the other. The `imagePosition` prop controls which half of the
+image is revealed: right by default (`imagePosition="left"`), left if you pass
+`imagePosition="right"`.
+
 <Canvas of={SpotlightStories.Background} />
 
-On larger viewports, background layouts place the content on the left, revealing
-the right side of the image. Use the `reverse` prop to position content on the
-right and reveal the left side of the image:
+<Callout>
+  Keep in mind that this layout obscures half of the image on larger screens. It
+  works best with larger landscapes and photos or patterns without an obvious
+  focal point.
+</Callout>
 
-<Canvas of={SpotlightStories.BackgroundReverse} />
+## Accessibility
+
+You can use `id` and `aria-labelledby` attributes to reference the heading text
+in the button's screen reader label. In this example, the "Learn more" button is
+announced by screen readers as "Learn more State of the City address":
+
+```tsx
+<Spotlight>
+  <Spotlight.Content>
+    <Spotlight.Heading id="spotlight-title-1">
+      State of the City address
+    </Spotlight.Heading>
+    <p>This is the content.</p>
+    <Button
+      id="spotlight-cta-1"
+      aria-labelledby="spotlight-cta-1 spotlight-title-1"
+      as="a"
+      href="..."
+    >
+      Learn more
+    </Button>
+  </Spotlight.Content>
+  <Spotlight.Image attribution="A cool image">
+    <img src="..." alt="The image description" />
+  </Spotlight.Image>
+</Spotlight>
+```
 
 [compound component]: https://vercel.com/academy/shadcn-ui/compound-components-and-advanced-composition
+[Container]: ?path=/docs/react-container--docs

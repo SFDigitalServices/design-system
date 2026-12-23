@@ -6,26 +6,23 @@ import type { AnyComponent } from './types'
 import type { ClassifiableElement } from './utils'
 import { classed, classify, withDisplayName } from './utils'
 
-type SpotlightVariant = 'horizontal' | 'vertical' | 'background'
+type SpotlightLayout = 'horizontal' | 'vertical' | 'background'
+type ImagePosition = 'left' | 'right'
 
 export type SpotlightProps = ComponentProps<typeof Wrapper> & {
-  layout?: SpotlightVariant
-  reverse?: boolean
+  layout?: SpotlightLayout
+  imagePosition?: ImagePosition
 }
 
 type ImageProps = {
   children?: ClassifiableElement | null
-  layout?: SpotlightVariant
-  reverse?: boolean
+  layout?: SpotlightLayout
   attribution?: ReactNode
 }
 
-type SpotlightContextProps = Pick<SpotlightProps, 'layout' | 'reverse'>
+type SpotlightContextProps = Pick<SpotlightProps, 'layout' | 'imagePosition'>
 
-const SpotlightContext = createContext<SpotlightContextProps>({
-  layout: 'horizontal',
-  reverse: false
-})
+const SpotlightContext = createContext<SpotlightContextProps>({})
 
 const Wrapper = withContextVariant(
   classed('div', {
@@ -51,8 +48,9 @@ const Wrapper = withContextVariant(
           // '[&:not(:has(figure,img))]:bg-neutral100'
         ].join(' ')
       },
-      reverse: {
-        true: ''
+      imagePosition: {
+        left: '',
+        right: ''
       }
     },
     defaultProps: {
@@ -109,35 +107,33 @@ const Content = withContextVariant(
           'md:m-28 md:p-28 md:shadow-none'
         ].join(' ')
       },
-      reverse: {
-        true: ''
+      imagePosition: {
+        left: '',
+        right: ''
       }
     },
     compoundVariants: [
       {
         // place the content before the image
         layout: 'horizontal',
-        reverse: true,
+        imagePosition: 'right',
         className: 'md:order-first'
       },
       {
-        // in background layouts when the content comes "first", remove the
-        // right margin to align with the layout grid
+        // in background layouts when the is on the left, adjust the right
+        // margin to align with the layout grid
         layout: 'background',
-        reverse: false,
+        imagePosition: 'right',
         className: 'md:mr-0'
       },
       {
-        // in background layouts when the content comes "second", remove the
+        // in background layouts when the content is on the right, adjust the
         // left margin to align with the layout grid
         layout: 'background',
-        reverse: true,
+        imagePosition: 'left',
         className: 'md:col-start-2 md:ml-0'
       }
     ],
-    defaultVariants: {
-      reverse: false
-    },
     defaultProps: {
       // @ts-expect-error data attributes are ok
       'data-testid': 'spotlight-content'
@@ -149,15 +145,15 @@ const Figure = withContextVariant(
   classed('figure', {
     variants: {
       layout: {
-        // the image comes first regardless of source order (except in
-        // reversed horizontal layouts)
+        // the image comes "first" (left) by default
         horizontal: 'order-1',
         vertical: 'order-1',
         // lets the image and caption be placed on the wrapper's grid
         background: 'contents'
       },
-      reverse: {
-        true: ''
+      imagePosition: {
+        left: '',
+        right: ''
       }
     },
     defaultProps: {
@@ -176,8 +172,9 @@ const Caption = withContextVariant(
         vertical: '',
         background: 'col-span-full row-start-2'
       },
-      reverse: {
-        true: ''
+      imagePosition: {
+        left: '',
+        right: ''
       }
     },
     defaultProps: {
@@ -194,10 +191,14 @@ const Heading = classed(
 )
 
 export const Spotlight = Object.assign(
-  function Spotlight({ layout, reverse, ...rest }: SpotlightProps) {
+  function Spotlight({
+    layout = 'horizontal',
+    imagePosition = 'left',
+    ...rest
+  }: SpotlightProps) {
     return (
-      <SpotlightContext.Provider value={{ layout, reverse }}>
-        <Wrapper {...{ layout, reverse, ...rest }} />
+      <SpotlightContext.Provider value={{ layout, imagePosition }}>
+        <Wrapper {...{ layout, imagePosition, ...rest }} />
       </SpotlightContext.Provider>
     )
   },
@@ -210,18 +211,19 @@ export const Spotlight = Object.assign(
 )
 
 /**
- * Create a component that receives the layout and reverse context
- * @param Component
- * @returns
+ * Create a component that always gets {@link SpotlightContextProps} props from
+ * context provided by the enclosing `<Spotlight>`.
  */
 function withContextVariant<
+  // NB: we can't use Pick<SpotlightProps, '...'> here because that creates a
+  // circular reference
   P extends {
-    layout?: SpotlightVariant
-    reverse?: boolean | 'true' | 'false'
+    layout?: SpotlightLayout
+    imagePosition?: ImagePosition
   }
 >(Component: ComponentType<P>) {
   return function WithContextVariant(props: P) {
-    const { layout, reverse } = useContext(SpotlightContext)
-    return <Component layout={layout} reverse={reverse} {...props} />
+    const { layout, imagePosition } = useContext(SpotlightContext)
+    return <Component {...{ layout, imagePosition, ...props }} />
   }
 }
