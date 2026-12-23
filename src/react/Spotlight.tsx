@@ -101,9 +101,10 @@ const Content = withContextVariant(
     variants: {
       layout: {
         horizontal: 'order-2',
-        vertical: 'order-2 w-full max-w-[65ch] justify-self-start',
+        // FIXME: add max-w-[65ch] (e.g.) to keep lines at a readable length
+        vertical: 'order-2 w-full justify-self-start',
         background: [
-          'relative z-10 col-start-1 row-start-1 mt-[130px] bg-white rounded-4 p-20 shadow-md',
+          'relative z-10 col-start-1 row-start-1 mt-[240px] bg-white rounded-4 p-20 shadow-md',
           'md:m-28 md:p-28 md:shadow-none'
         ].join(' ')
       },

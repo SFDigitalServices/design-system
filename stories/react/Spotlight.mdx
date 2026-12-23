@@ -46,6 +46,17 @@ export default () => (
 )
 ```
 
+## Layout summary
+
+All of the of the spotlight layouts fit the image to fit and will crop instead
+of stretching. Each layout scales and crops the image differently:
+
+| Layout                                     | Image aspect ratios   | Best for...                     |
+| :----------------------------------------- | :-------------------- | :------------------------------ |
+| [Horizontal](#horizontal-layout) (default) | 2:1 mobile, 4:3 large | 4:3, square, or portrait images |
+| [Vertical](#vertical-layout)               | 3:1                   | Wide (landscape) images         |
+| [Background](#background-layout)           | Fluid                 | Landscapes or close-ups         |
+
 ## Horizontal layout
 
 The default `layout` prop value, `horizontal`, places the content and image side
@@ -55,16 +66,17 @@ by side on medium viewports or wider.
 
 You can pass the content and image in any order. Their _display_ order is
 determined by the `imagePosition` prop: `left` is the default, and `right` swaps
-them.
+them. On mobile, the contents are arranged vertically with the image first,
+regardless of `imagePosition`. The image aspect ratio is 2:1 on mobile and 4:3
+on larger viewports.
 
 <Canvas of={SpotlightStories.ImagePosition} />
 
 ## Vertical layout
 
-`layout="vertical"` (referred to as "full" image alignment in the sf.gov CMS) is
-better suited for wide images, and positions the content after the image
-regardless of child order (the `imagePosition` prop has no effect on this
-layout):
+`layout="vertical"` is best suited for wide images, and positions the content
+after the image regardless of child order (the `imagePosition` prop has no
+effect on this layout). The image aspect ratio is fixed at 3:1.
 
 <Canvas of={SpotlightStories.Vertical} />
 
@@ -72,9 +84,8 @@ layout):
 
 With `layout="background"`, the image fills the spotlight bounding box and the
 content is rendered on top of it, with the attribution below both. On mobile
-viewports, background layouts fill the viewport width with the image and reveal
-the _top_ half of the image, with the content overlapping the bottom half and
-extending below with a box shadow.
+viewports, background layouts fill the viewport width with the image and the
+content overlaps the bottom edge, extending below with a box shadow.
 
 On larger viewports, the image fills the height of the spotlight (determined by
 the content height) and positions the content on either side, revealing one half
@@ -82,13 +93,12 @@ of the image on the other. The `imagePosition` prop controls which half of the
 image is revealed: right by default (`imagePosition="left"`), left if you pass
 `imagePosition="right"`.
 
-<Canvas of={SpotlightStories.Background} />
-
 <Callout>
-  Keep in mind that this layout obscures half of the image on larger screens. It
-  works best with larger landscapes and photos or patterns without an obvious
-  focal point.
+  This obscures about half of the image on non-mobile viewports, so it's best
+  suited for images or photos without a single or obvious focal point.
 </Callout>
+
+<Canvas of={SpotlightStories.Background} />
 
 ## Accessibility
 

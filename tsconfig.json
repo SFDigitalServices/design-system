@@ -20,7 +20,6 @@
     "rootDir": "."
   },
   "include": [
-    ".storybook/**/*",
     "*.config.*",
     "jest.*.ts",
     "lib/**/*",
