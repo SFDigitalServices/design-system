@@ -13,6 +13,13 @@ export type SpotlightProps = ComponentProps<typeof Wrapper> & {
   reverse?: boolean
 }
 
+type ImageProps = {
+  children?: ClassifiableElement | null
+  layout?: SpotlightVariant
+  reverse?: boolean
+  attribution?: ReactNode
+}
+
 type SpotlightContextProps = Pick<SpotlightProps, 'layout' | 'reverse'>
 
 const SpotlightContext = createContext<SpotlightContextProps>({
@@ -23,25 +30,29 @@ const SpotlightContext = createContext<SpotlightContextProps>({
 const Wrapper = withContextVariant(
   classed('div', {
     base: [
-      'flex flex-col flex-nowrap items-center p-20 gap-16 md:rounded-4 md:p-28 md:gap-28',
-      // defaults
+      'relative',
+      'grid grid-cols-1 items-center p-20 gap-16',
+      'md:rounded-4 md:p-28 md:gap-28',
       'bg-theme-secondary text-primary800',
       // themed overrides
       'theme-teal:text-secondary800',
       'theme-orange:text-accent800',
       'theme-red:text-danger800',
-      'theme-green:text-success800',
-      'theme-black:bg-neutral800 theme-black:text-white'
+      'theme-green:text-success800'
     ].join(' '),
     variants: {
       layout: {
-        horizontal: 'md:flex-row *:basis-1/2',
-        vertical: 'md:flex-col',
-        background: 'bg-[transparent] relative mb-28 md:flex-row *:basis-1/2'
+        horizontal: 'md:grid-cols-2',
+        vertical: '',
+        // the image, content, and caption overlap in the first grid row
+        background: [
+          'items-start gap-0 p-0 bg-[transparent]',
+          'md:grid-cols-2 md:gap-y-0 md:p-0 md:rounded-0'
+          // '[&:not(:has(figure,img))]:bg-neutral100'
+        ].join(' ')
       },
       reverse: {
-        true: 'md:flex-row-reverse',
-        false: ''
+        true: ''
       }
     },
     defaultProps: {
@@ -52,36 +63,80 @@ const Wrapper = withContextVariant(
 )
 
 const imageClass = coreClassed({
-  base: 'rounded-4 object-cover',
+  base: 'object-cover',
   variants: {
     layout: {
-      horizontal: 'aspect-[4/3]',
-      vertical: 'aspect-[3/1]',
-      background: 'rounded-0 absolute top-0 left-0 size-full object-cover'
+      horizontal: 'rounded-4 aspect-[2/1] md:aspect-[4/3]',
+      vertical: 'rounded-4 aspect-[3/1]',
+      background: [
+        // Below md: bleed to the viewport edges from inside a centered container.
+        'col-start-1 row-start-1 row-end-2 h-[268px] w-[100vw] max-w-[none] mx-[calc(50%-50vw)]',
+        // At md+: absolutely positioned within its grid area, so it fills the
+        // content row without contributing its intrinsic height to it.
+        'md:absolute md:inset-0 md:col-end-3 md:size-full md:mx-0 md:rounded-4'
+      ].join(' ')
     }
   }
 })
 
-type ImageProps = {
-  children?: ClassifiableElement | null
-  layout?: SpotlightVariant
-  attribution?: ReactNode
-}
+const Image = withContextVariant(function Image({
+  attribution,
+  layout,
+  children: image,
+  ...rest
+}: ImageProps) {
+  if (!image) return null
+  return (
+    <Figure {...rest}>
+      {classify(image, imageClass({ layout }))}
+      {attribution ? <Caption>{attribution}</Caption> : null}
+    </Figure>
+  )
+})
 
 const Content = withContextVariant(
   classed('div', {
-    base: 'space-y-20',
+    base: [
+      // space between children
+      'space-y-20'
+    ].join(' '),
     variants: {
       layout: {
-        horizontal: '',
-        vertical: 'order-2 w-full',
-        background:
-          'relative z-10 bg-white theme-black:bg-black rounded-4 p-20 md:p-28'
+        horizontal: 'order-2',
+        vertical: 'order-2 w-full max-w-[65ch] justify-self-start',
+        background: [
+          'relative z-10 col-start-1 row-start-1 mt-[130px] bg-white rounded-4 p-20 shadow-md',
+          'md:m-28 md:p-28 md:shadow-none'
+        ].join(' ')
       },
       reverse: {
-        true: '',
-        false: ''
+        true: ''
       }
+    },
+    compoundVariants: [
+      {
+        // place the content before the image
+        layout: 'horizontal',
+        reverse: true,
+        className: 'md:order-first'
+      },
+      {
+        // in background layouts when the content comes "first", remove the
+        // right margin to align with the layout grid
+        layout: 'background',
+        reverse: false,
+        className: 'md:mr-0'
+      },
+      {
+        // in background layouts when the content comes "second", remove the
+        // left margin to align with the layout grid
+        layout: 'background',
+        reverse: true,
+        className: 'md:col-start-2 md:ml-0'
+      }
+    ],
+    defaultVariants: {
+      reverse: false
     },
     defaultProps: {
       // @ts-expect-error data attributes are ok
@@ -94,8 +149,15 @@ const Figure = withContextVariant(
   classed('figure', {
     variants: {
       layout: {
-        // the image always comes first in vertical layouts
-        vertical: 'order-1'
+        // the image comes first regardless of source order (except in
+        // reversed horizontal layouts)
+        horizontal: 'order-1',
+        vertical: 'order-1',
+        // lets the image and caption be placed on the wrapper's grid
+        background: 'contents'
+      },
+      reverse: {
+        true: ''
       }
     },
     defaultProps: {
@@ -112,7 +174,10 @@ const Caption = withContextVariant(
       layout: {
         horizontal: '',
         vertical: '',
-        background: 'absolute z-0 top-full left-0'
+        background: 'col-span-full row-start-2'
+      },
+      reverse: {
+        true: ''
       }
     },
     defaultProps: {
@@ -121,21 +186,6 @@ const Caption = withContextVariant(
     }
   })
 )
-
-const Image = withContextVariant(function Image({
-  attribution,
-  layout,
-  children: image,
-  ...rest
-}: ImageProps) {
-  if (!image) return null
-  return (
-    <Figure {...rest}>
-      {classify(image, imageClass({ layout }))}
-      {attribution ? <Caption>{attribution}</Caption> : null}
-    </Figure>
-  )
-})
 
 const Heading = classed(
   'h2' as AnyComponent,
@@ -160,7 +210,7 @@ export const Spotlight = Object.assign(
 )
 
 /**
- * Create a component that receives the layout context
+ * Create a component that receives the layout and reverse context
  * @param Component
  * @returns
  */
@@ -171,7 +221,7 @@ function withContextVariant<
   }
 >(Component: ComponentType<P>) {
   return function WithContextVariant(props: P) {
-    const { layout } = useContext(SpotlightContext)
-    return <Component layout={layout} {...props} />
+    const { layout, reverse } = useContext(SpotlightContext)
+    return <Component layout={layout} reverse={reverse} {...props} />
   }
 }

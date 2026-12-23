@@ -241,6 +241,31 @@ export const Background: SpotlightStory = {
   }
 }
 
+export const BackgroundReverse: SpotlightStory = {
+  argTypes: disableArgTypes('layout', 'reverse'),
+  parameters: {
+    design: {
+      url: 'https://www.figma.com/design/2sMxDPHy2gTjuCWAZhF3VQ/Components?node-id=23495-101769&t=LMd4lY2daXmnZdtS-0'
+    }
+  },
+  render({ heading, image, attribution, text, buttonText }) {
+    return (
+      <Spotlight layout="background" reverse>
+        <Spotlight.Content>
+          <Spotlight.Heading>{heading}</Spotlight.Heading>
+          <RawHTML>{text}</RawHTML>
+          <Button as="a" href="#">
+            {buttonText}
+          </Button>
+        </Spotlight.Content>
+        <Spotlight.Image attribution={<RawHTML>{attribution}</RawHTML>}>
+          {renderImage(image)}
+        </Spotlight.Image>
+      </Spotlight>
+    )
+  }
+}
+
 export const VerticalNoImage: SpotlightStory = {
   argTypes: disableArgTypes('image', 'attribution', 'layout'),
   parameters: {
