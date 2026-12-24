@@ -1,0 +1,132 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks'
+import { Callout } from '../helpers'
+import * as SpotlightStories from './Spotlight.stories'
+
+<Meta of={SpotlightStories} />
+
+# Spotlight
+
+Spotlight displays a heading, text, and call to action with an optional image in
+a variety of layouts and color themes. This is a [compound component] with a
+minimal props API:
+
+- `<Spotlight>` is the container component, which receives the `layout` and
+  `imagePosition` props, and any other HTML attributes (including `data-theme`
+  for branding)
+- `<Spotlight.Content>` wraps the heading, text content, and call to action
+  button. Spacing between elements is handled here. Avoid setting margins on its
+  children.
+- `<Spotlight.Heading>` renders the spotlight heading styles as an `<h2>` by
+  default. You may modify the heading level with the `as` prop, e.g. `as="h3"`.
+- `<Spotlight.Image>` renders a `<figure>` element and `<figcaption>` containing
+  the `attribution` content. It takes a single child (typically an `<img>`)
+  which **must** render the `className` prop to style it properly.
+
+<Callout variant="warning">
+  Spotlights should always be wrapped in a [Container] to constrain their
+  horizontal width and for consistent alignment with other page elements.
+</Callout>
+
+```tsx
+import { Spotlight, Container, Button } from '@sfgov/design-system/react'
+
+export default () => (
+  <Container>
+    <Spotlight>
+      <Spotlight.Content>
+        <Spotlight.Heading>This is the heading</Spotlight.Heading>
+        <p>This is the content.</p>
+        <Button>Call to action</Button>
+      </Spotlight.Content>
+      <Spotlight.Image attribution="A cool image">
+        <img src="..." alt="The image description" />
+      </Spotlight.Image>
+    </Spotlight>
+  </Container>
+)
+```
+
+## Layout summary
+
+All of the of the spotlight layouts fit the image to fit and will crop instead
+of stretching. Each layout scales and crops the image differently:
+
+| Layout                                     | Image aspect ratios   | Best for...                     |
+| :----------------------------------------- | :-------------------- | :------------------------------ |
+| [Horizontal](#horizontal-layout) (default) | 2:1 mobile, 4:3 large | 4:3, square, or portrait images |
+| [Vertical](#vertical-layout)               | 3:1                   | Wide (landscape) images         |
+| [Background](#background-layout)           | Fluid                 | Landscapes or close-ups         |
+
+## Horizontal layout
+
+The default `layout` prop value, `horizontal`, places the content and image side
+by side on medium viewports or wider.
+
+<Canvas of={SpotlightStories.Horizontal} />
+
+You can pass the content and image in any order. Their _display_ order is
+determined by the `imagePosition` prop: `left` is the default, and `right` swaps
+them. On mobile, the contents are arranged vertically with the image first,
+regardless of `imagePosition`. The image aspect ratio is 2:1 on mobile and 4:3
+on larger viewports.
+
+<Canvas of={SpotlightStories.ImagePosition} />
+
+## Vertical layout
+
+`layout="vertical"` is best suited for wide images, and positions the content
+after the image regardless of child order (the `imagePosition` prop has no
+effect on this layout). The image aspect ratio is fixed at 3:1.
+
+<Canvas of={SpotlightStories.Vertical} />
+
+## Background layout
+
+With `layout="background"`, the image fills the spotlight bounding box and the
+content is rendered on top of it, with the attribution below both. On mobile
+viewports, background layouts fill the viewport width with the image and the
+content overlaps the bottom edge, extending below with a box shadow.
+
+On larger viewports, the image fills the height of the spotlight (determined by
+the content height) and positions the content on either side, revealing one half
+of the image on the other. The `imagePosition` prop controls which half of the
+image is revealed: right by default (`imagePosition="left"`), left if you pass
+`imagePosition="right"`.
+
+<Callout>
+  This obscures about half of the image on non-mobile viewports, so it's best
+  suited for images or photos without a single or obvious focal point.
+</Callout>
+
+<Canvas of={SpotlightStories.Background} />
+
+## Accessibility
+
+You can use `id` and `aria-labelledby` attributes to reference the heading text
+in the button's screen reader label. In this example, the "Learn more" button is
+announced by screen readers as "Learn more State of the City address":
+
+```tsx
+<Spotlight>
+  <Spotlight.Content>
+    <Spotlight.Heading id="spotlight-title-1">
+      State of the City address
+    </Spotlight.Heading>
+    <p>This is the content.</p>
+    <Button
+      id="spotlight-cta-1"
+      aria-labelledby="spotlight-cta-1 spotlight-title-1"
+      as="a"
+      href="..."
+    >
+      Learn more
+    </Button>
+  </Spotlight.Content>
+  <Spotlight.Image attribution="A cool image">
+    <img src="..." alt="The image description" />
+  </Spotlight.Image>
+</Spotlight>
+```
+
+[compound component]: https://vercel.com/academy/shadcn-ui/compound-components-and-advanced-composition
+[Container]: ?path=/docs/react-container--docs

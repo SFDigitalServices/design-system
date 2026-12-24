@@ -2,5 +2,9 @@
 declare namespace jest {
   interface Matchers<R> {
     toHaveDisplayName(displayName: string): R
+    toHaveSelector(
+      selector: string | RegExp,
+      expected: Record<string, string>
+    ): R
   }
 }
