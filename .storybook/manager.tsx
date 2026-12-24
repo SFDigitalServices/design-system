@@ -36,7 +36,16 @@ const THEME_ADDON_ID = 'sfgov/theme'
 const THEME_TOOL_ID = `${THEME_ADDON_ID}/tool`
 
 // Keep in sync with the [data-theme] values in src/css/colors.css.
-const THEMES = ['blue', 'teal', 'orange', 'green', 'pink', 'brown', 'red']
+const THEMES = [
+  'blue',
+  'teal',
+  'orange',
+  'green',
+  'pink',
+  'brown',
+  'red',
+  'black'
+]
 const THEME_OPTIONS = THEMES.map((value) => ({
   value,
   title: value.charAt(0).toUpperCase() + value.slice(1)
