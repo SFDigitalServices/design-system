@@ -31,11 +31,15 @@ const Wrapper = withContextVariant(
       'grid grid-cols-1 items-center p-20 gap-16',
       'md:rounded-4 md:p-28 md:gap-28',
       'bg-theme-secondary text-primary800',
-      // themed overrides
+      /**
+       * Theme-specific overrides. These should be part of the [data-theme]
+       * custom variable configurations in colors.css.
+       */
       'theme-teal:text-secondary800',
       'theme-orange:text-accent800',
       'theme-red:text-danger800',
-      'theme-green:text-success800'
+      'theme-green:text-success800',
+      'theme-black:text-white'
     ].join(' '),
     variants: {
       layout: {
@@ -44,8 +48,9 @@ const Wrapper = withContextVariant(
         // the image, content, and caption overlap in the first grid row
         background: [
           'items-start gap-0 p-0 bg-[transparent]',
-          'md:grid-cols-2 md:gap-y-0 md:p-0 md:rounded-0'
-          // '[&:not(:has(figure,img))]:bg-neutral100'
+          'md:grid-cols-2 md:gap-y-0 md:p-0 md:rounded-0',
+          // background layouts don't apply theme colors?
+          '!text-primary800'
         ].join(' ')
       },
       imagePosition: {
